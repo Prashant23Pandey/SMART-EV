@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Financial Reports & CSV Exports | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reports')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">FINANCIAL RECONCILIATION</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">RAW CSV EXPORTS & TARIFF BILLINGS</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    REVENUE REPORTS & DATA EXPORTS
+                </h1>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:0.9rem">
+                <span class="badge-tag badge-green" style="font-size:0.85rem">
+                    TOTAL ACCUMULATED REVENUE: ₹ <strong th:text="${totalRevenue}">0</strong>
+                </span>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('reports')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <!-- 3 CSV Export Cards (Java File Handling) -->
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:16px">
+                    <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical);display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                                <span class="badge-tag badge-dark">SESSIONS</span>
+                                <span style="font-size:1.3rem">⚡</span>
+                            </div>
+                            <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700;margin-bottom:6px">
+                                SESSIONS LEDGER
+                            </div>
+                            <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                                Complete dispense log with timestamp, duration, kWh, and cost.
+                            </p>
+                        </div>
+                        <div style="margin-top:16px">
+                            <a th:href="@{/admin/reports/export(type='sessions')}" class="btn btn-primary-tactical btn-sm" style="width:100%;text-align:center">
+                                ⬇ DOWNLOAD SESSIONS CSV
+                            </a>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical);display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                                <span class="badge-tag badge-yellow">BOOKINGS</span>
+                                <span style="font-size:1.3rem">🎫</span>
+                            </div>
+                            <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700;margin-bottom:6px">
+                                BOOKINGS ARCHIVE
+                            </div>
+                            <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                                Slot reservations history across all registered drivers.
+                            </p>
+                        </div>
+                        <div style="margin-top:16px">
+                            <a th:href="@{/admin/reports/export(type='bookings')}" class="btn btn-outline btn-sm" style="width:100%;text-align:center">
+                                ⬇ DOWNLOAD BOOKINGS CSV
+                            </a>
+                        </div>
+                    </div>
+
+                    <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical);display:flex;flex-direction:column;justify-content:space-between">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                                <span class="badge-tag badge-green">ENERGY</span>
+                                <span style="font-size:1.3rem">🔋</span>
+                            </div>
+                            <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700;margin-bottom:6px">
+                                ENERGY CONSUMPTION
+                            </div>
+                            <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                                Power distribution telemetry for grid capacity planning.
+                            </p>
+                        </div>
+                        <div style="margin-top:16px">
+                            <a th:href="@{/admin/reports/export(type='energy')}" class="btn btn-primary-tactical btn-sm" style="width:100%;text-align:center">
+                                ⬇ DOWNLOAD ENERGY CSV
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments and Settlements Table -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            TRANSACTIONS & PAYMENT LEDGER (<span th:text="${#lists.size(payments)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            POLYMORPHIC GATEWAY SETTLEMENTS
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>PAYMENT REF</th>
+                                <th>BOOKING REF</th>
+                                <th>INVOICE #</th>
+                                <th>AMOUNT</th>
+                                <th>METHOD</th>
+                                <th>STATUS</th>
+                                <th>DATE</th>
+                                <th>GATEWAY REF</th>
+                                <th>ACTION</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${payments}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="'#PM-' + ${p.paymentId}">#PM-1</td>
+                                <td style="font-family:var(--font-mono)" th:text="'#BK-' + ${p.bookingId}">#BK-1</td>
+                                <td style="font-family:var(--font-mono);font-size:0.75rem" th:text="${p.invoiceNumber}">INV-2026-0001</td>
+                                <td style="font-family:var(--font-mono);font-weight:700">₹ <span th:text="${p.amount}">0</span></td>
+                                <td><span class="badge-tag badge-dark" th:text="${p.paymentMethod}">UPI</span></td>
+                                <td>
+                                    <span th:if="${p.paymentStatus.name() == 'SUCCESS'}" class="badge-tag badge-green">SUCCESS</span>
+                                    <span th:if="${p.paymentStatus.name() == 'PENDING'}" class="badge-tag badge-yellow">PENDING</span>
+                                    <span th:if="${p.paymentStatus.name() == 'FAILED'}" class="badge-tag" style="background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4">FAILED</span>
+                                </td>
+                                <td style="font-family:var(--font-mono)" th:text="${p.paymentDate != null} ? ${#temporals.format(p.paymentDate,'dd MMM yyyy HH:mm')} : '—'">28 Nov 10:15</td>
+                                <td style="font-family:var(--font-mono);font-size:0.75rem" th:text="${p.reference}">UPI-REF-9921</td>
+                                <td>
+                                    <form th:if="${p.paymentStatus.name() == 'PENDING'}" method="post"
+                                          th:action="@{/admin/payments/confirm/{id}(id=${p.paymentId})}">
+                                        <button class="btn btn-primary-tactical btn-sm" type="submit">
+                                            ✓ CONFIRM CASH
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(payments)}">
+                                <td colspan="9" style="text-align:center;padding:24px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                    No financial transactions recorded.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

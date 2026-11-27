@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Bookings | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('bookings-m')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">OPERATIONS LOG</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">GLOBAL FLEET RESERVATIONS</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    SLOT RESERVATIONS LEDGER
+                </h1>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('bookings')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            ALL RESERVATIONS (<span th:text="${#lists.size(bookings)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            ATOMIC INSTANT RELEASE
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>REF ID</th>
+                                <th>DRIVER</th>
+                                <th>VEHICLE</th>
+                                <th>STATION</th>
+                                <th>BAY</th>
+                                <th>DATE</th>
+                                <th>WINDOW</th>
+                                <th>STATUS</th>
+                                <th>OVERRIDE</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="b : ${bookings}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="'#BK-' + ${b.bookingId}">#BK-1</td>
+                                <td style="font-weight:700" th:text="${b.userName}">Driver</td>
+                                <td style="font-family:var(--font-mono)" th:text="${b.vehicleNumber} ?: '—'">UP-16-AB-1234</td>
+                                <td th:text="${b.stationName}">NIET Station</td>
+                                <td><span class="badge-tag badge-dark" th:text="${b.chargerNumber}">AC-01</span></td>
+                                <td style="font-family:var(--font-mono)" th:text="${b.bookingDate}">2026-11-28</td>
+                                <td style="font-family:var(--font-mono)">
+                                    <span th:text="${b.startTime}">10:00</span> – <span th:text="${b.endTime}">11:00</span>
+                                </td>
+                                <td>
+                                    <span th:if="${b.status.name() == 'CONFIRMED'}" class="badge-tag badge-green">CONFIRMED</span>
+                                    <span th:if="${b.status.name() == 'PENDING'}" class="badge-tag badge-yellow">PENDING</span>
+                                    <span th:if="${b.status.name() == 'COMPLETED'}" class="badge-tag badge-outline">COMPLETED</span>
+                                    <span th:if="${b.status.name() == 'CANCELLED'}" class="badge-tag" style="background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4">CANCELLED</span>
+                                </td>
+                                <td>
+                                    <form th:if="${b.cancellable}" method="post" th:action="@{/admin/bookings/cancel/{id}(id=${b.bookingId})}"
+                                          onsubmit="return confirm('Administrative override: Cancel this booking and instantly free the bay?')">
+                                        <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 8px;font-family:var(--font-mono);font-size:0.75rem;cursor:pointer" type="submit">
+                                            ✕ RELEASE
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(bookings)}">
+                                <td colspan="9" style="text-align:center;padding:24px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                    No booking records found in database.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

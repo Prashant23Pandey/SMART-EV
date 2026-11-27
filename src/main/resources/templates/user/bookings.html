@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Bookings | Smart EV Charging')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-green">SLOT SCHEDULE</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">TELEMETRY PROTOCOL: CONFIRMED RESERVATIONS</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    RESERVED CHARGING SLOTS
+                </h1>
+            </div>
+            <div style="display:flex;gap:8px">
+                <a th:href="@{/user/book}" class="btn btn-primary-tactical">
+                    ⚡ NEW SLOT RESERVATION
+                </a>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/user-sidebar :: sidebar('bookings')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <!-- Bookings Table Card -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1rem;font-weight:700">
+                            RESERVATION DOSSIER (<span th:text="${#lists.size(bookings)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            ATOMIC TIME-SLOT LOCK ACTIVE
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>REF ID</th>
+                                <th>STATION</th>
+                                <th>BAY / CHARGER</th>
+                                <th>DATE</th>
+                                <th>WINDOW</th>
+                                <th>STATUS</th>
+                                <th>TACTICAL ACTIONS</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="b : ${bookings}">
+                                <td>
+                                    <span style="font-family:var(--font-mono);font-weight:700" th:text="'#BK-' + ${b.bookingId}">#BK-1</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight:700" th:text="${b.stationName}">Station Name</div>
+                                    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">NCR Grid Node</div>
+                                </td>
+                                <td>
+                                    <span class="badge-tag badge-dark" th:text="${b.chargerNumber}">AC-01</span>
+                                </td>
+                                <td style="font-family:var(--font-mono)" th:text="${b.bookingDate}">2026-11-28</td>
+                                <td style="font-family:var(--font-mono);font-weight:600">
+                                    <span th:text="${b.startTime}">10:00</span> – <span th:text="${b.endTime}">11:00</span>
+                                </td>
+                                <td>
+                                    <span th:if="${b.status.name() == 'CONFIRMED'}" class="badge-tag badge-green">CONFIRMED</span>
+                                    <span th:if="${b.status.name() == 'PENDING'}" class="badge-tag badge-yellow">PENDING</span>
+                                    <span th:if="${b.status.name() == 'COMPLETED'}" class="badge-tag badge-outline">COMPLETED</span>
+                                    <span th:if="${b.status.name() == 'CANCELLED'}" class="badge-tag" style="background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4">CANCELLED</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                                        <a th:if="${b.status.name() == 'CONFIRMED'}" th:href="@{/user/session}" class="btn btn-primary-tactical btn-sm">
+                                            ⚡ START CHARGE
+                                        </a>
+                                        <a th:href="@{/user/invoice/{id}(id=${b.bookingId})}" class="btn btn-outline btn-sm">
+                                            📑 INVOICE
+                                        </a>
+                                        <form th:if="${b.cancellable}" method="post" th:action="@{/user/bookings/cancel/{id}(id=${b.bookingId})}"
+                                              onsubmit="return confirm('Cancel this slot booking and release charger?')">
+                                            <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 8px;font-family:var(--font-mono);font-size:0.75rem;cursor:pointer" type="submit">
+                                                ✕ RELEASE
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(bookings)}">
+                                <td colspan="7" style="text-align:center;padding:32px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                    No slot bookings recorded. Click "New Slot Reservation" to book a charging bay.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('System Audit Logs | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('audit')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">SECURITY AUDIT LEDGER</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">TRANSACTION TRACEABILITY & SYSTEM EVENTS</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    IMMUTABLE AUDIT TRAIL
+                </h1>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('audit')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            RECENT AUDIT LOG ENTRIES (<span th:text="${#lists.size(logs)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            APPEND-ONLY SYSTEM LOGS
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>LOG ID</th>
+                                <th>TIMESTAMP</th>
+                                <th>USER REF</th>
+                                <th>ACTION / EVENT</th>
+                                <th>ENTITY</th>
+                                <th>ENTITY ID</th>
+                                <th>TELEMETRY DETAILS</th>
+                                <th>CLIENT IP</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="l : ${logs}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="'#LOG-' + ${l.logId}">#LOG-1</td>
+                                <td style="font-family:var(--font-mono)" th:text="${l.createdAt != null} ? ${#temporals.format(l.createdAt,'dd MMM yyyy HH:mm:ss')} : '—'">28 Nov 10:15:02</td>
+                                <td style="font-family:var(--font-mono)" th:text="${l.userId != null} ? '#USR-' + ${l.userId} : 'SYSTEM'">#USR-2</td>
+                                <td>
+                                    <span class="badge-tag badge-dark" th:text="${l.action}">BOOKING_CREATED</span>
+                                </td>
+                                <td style="font-family:var(--font-mono)" th:text="${l.entityType}">BOOKING</td>
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="${l.entityId}">101</td>
+                                <td style="font-family:var(--font-mono);font-size:0.75rem" th:text="${l.details}">Slot booked for charger AC-01</td>
+                                <td style="font-family:var(--font-mono);font-size:0.75rem" th:text="${l.ipAddress}">127.0.0.1</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(logs)}">
+                                <td colspan="8" style="text-align:center;padding:24px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                    No audit entries recorded.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

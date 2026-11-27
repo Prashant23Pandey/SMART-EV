@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Tactical User Dashboard Sidebar -->
+<aside th:fragment="sidebar(active)" class="pop-card" style="padding:18px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:800;text-transform:uppercase;color:var(--text-secondary);margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px dashed var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+        <span>DRIVER PORTAL</span>
+        <span class="badge-tag badge-lime" style="font-size:0.6rem;padding:1px 6px">ONLINE</span>
+    </div>
+    <a th:href="@{/user/dashboard}" class="nav-capsule" th:classappend="${active=='dashboard'}?'active'" style="justify-content:flex-start">
+        <span>📊 Overview Dashboard</span>
+    </a>
+    <a th:href="@{/user/book}" class="nav-capsule" th:classappend="${active=='book'}?'active'" style="justify-content:flex-start;background:var(--sunshine-yellow);color:#0d0d0d">
+        <span>⚡ Reserve Slot</span>
+    </a>
+    <a th:href="@{/user/session}" class="nav-capsule" th:classappend="${active=='session'}?'active'" style="justify-content:flex-start">
+        <span>🔋 Live Telemetry</span>
+    </a>
+    <a th:href="@{/user/bookings}" class="nav-capsule" th:classappend="${active=='bookings'}?'active'" style="justify-content:flex-start">
+        <span>📅 My Reservations</span>
+    </a>
+    <a th:href="@{/user/vehicles}" class="nav-capsule" th:classappend="${active=='vehicles'}?'active'" style="justify-content:flex-start">
+        <span>🚗 EV Fleet & Range</span>
+    </a>
+    <a th:href="@{/user/history}" class="nav-capsule" th:classappend="${active=='history'}?'active'" style="justify-content:flex-start">
+        <span>📜 Session History</span>
+    </a>
+    <a th:href="@{/user/profile}" class="nav-capsule" th:classappend="${active=='profile'}?'active'" style="justify-content:flex-start">
+        <span>👤 Driver Dossier</span>
+    </a>
+</aside>
+</body>
+</html>

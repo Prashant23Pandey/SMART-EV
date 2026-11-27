@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | Smart EV Charging Intelligence'">Smart EV Charging Intelligence</title>
+    
+    <!-- Exact Fonts from Darkspot AI & Aegis Air -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800;900&family=Unbounded:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d0d0d'/><text y='.75em' x='.2em' font-size='70'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- ===================== TOP TICKER RIBBON (AEGIS AIR PINK + GOLD STARS) ===================== -->
+<div th:fragment="ticker" class="top-ticker">
+    <div class="ticker-content">
+        <span class="ticker-item"><span class="gold-star">✦</span> DETERMINISTIC CHARGE SIMULATION ENGINE</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> LIVE NCR CHARGER RADAR 15.0 KM</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> SMART EV MOBILITY & SURVEILLANCE ACTIVE</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> OPEN-METEO ATMOSPHERIC GRID INTELLIGENCE</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> ATOMIC TIME-SLOT CONCURRENCY GUARANTEED</span>
+        <!-- Infinite marquee duplication -->
+        <span class="ticker-item"><span class="gold-star">✦</span> DETERMINISTIC CHARGE SIMULATION ENGINE</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> LIVE NCR CHARGER RADAR 15.0 KM</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> SMART EV MOBILITY & SURVEILLANCE ACTIVE</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> OPEN-METEO ATMOSPHERIC GRID INTELLIGENCE</span>
+        <span class="ticker-item"><span class="gold-star">✦</span> ATOMIC TIME-SLOT CONCURRENCY GUARANTEED</span>
+    </div>
+</div>
+
+<!-- ===================== MAIN HEADER (AEGIS AIR RETROFIT) ===================== -->
+<header th:fragment="header" class="main-header">
+    <div class="container-wide header-inner">
+        <div class="brand-wrapper">
+            <a th:href="@{/}" class="brand-logo">
+                <span class="brand-title">SMART EV</span>
+                <span class="brand-pill-pink">EV</span>
+                <span class="brand-pill-yellow">SIMULATION</span>
+            </a>
+            <span class="brand-desc">Tactical EV Charging Intelligence & Airspace Energy Grid System</span>
+        </div>
+
+        <div class="header-status-group">
+            <!-- Time Capsule -->
+            <div class="clock-capsule" id="liveClockPill">
+                <span style="font-size:0.85rem">⏱</span>
+                <span id="liveClockText">00:00:00 IST</span>
+            </div>
+
+            <!-- Sensors / Grid Online Capsule -->
+            <div class="status-capsule-green">
+                <span class="pulse-dot"></span>
+                <span>Sensors Online</span>
+            </div>
+
+            <!-- Simulation Controls Capsule -->
+            <div class="sim-controls-capsule">
+                <span class="sim-running-pill">
+                    <span style="color:#16a34a;font-size:0.7rem">●</span> Running
+                </span>
+                <button type="button" class="sim-speed-btn active">1x</button>
+                <button type="button" class="sim-speed-btn">2x</button>
+                <button type="button" class="sim-speed-btn">5x</button>
+            </div>
+
+            <!-- User Auth Controls -->
+            <th:block th:if="${session.loggedInUser != null}">
+                <div class="user-identity-capsule">
+                    <span style="font-size:0.8rem">👤</span>
+                    <span th:text="${session.loggedInUser.name} + ' (' + ${session.loggedInUser.role} + ')'">Rahul (USER)</span>
+                </div>
+                <a th:href="@{/logout}" class="btn-pop btn-sm btn-white">
+                    Logout ↗
+                </a>
+            </th:block>
+            <th:block th:if="${session.loggedInUser == null}">
+                <a th:href="@{/login}" class="btn-pop btn-sm btn-white">
+                    Console Login
+                </a>
+                <a th:href="@{/register}" class="btn-pop btn-sm btn-yellow">
+                    Start Charging →
+                </a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<!-- ===================== NAVIGATION CAPSULE BAR (AEGIS TABS) ===================== -->
+<nav th:fragment="navbar(active)" class="nav-capsule-bar">
+    <div class="container-wide nav-capsules">
+        <div class="capsule-group-left">
+            <a th:href="@{/}" class="nav-capsule" th:classappend="${active=='home'}?'active'">
+                <span>⚡ Overview</span>
+            </a>
+            <a th:href="@{/map}" class="nav-capsule" th:classappend="${active=='map'}?'active'">
+                <span>🗺️ Live Airspace / Map</span>
+                <span class="capsule-count" th:text="${totalStations != null ? totalStations : '6'}">6</span>
+            </a>
+            <a th:href="@{/stations}" class="nav-capsule" th:classappend="${active=='stations'}?'active'">
+                <span>📍 Station Grid</span>
+                <span class="capsule-count">02</span>
+            </a>
+            <a th:href="@{/route-planner}" class="nav-capsule" th:classappend="${active=='route'}?'active'">
+                <span>🧭 Route Planner</span>
+                <span class="capsule-count" style="background:var(--sunshine-yellow)">03</span>
+            </a>
+            <a th:href="@{/sustainability}" class="nav-capsule" th:classappend="${active=='sustainability'}?'active'">
+                <span>🌱 Decarbonization</span>
+                <span class="capsule-count">04</span>
+            </a>
+            <a th:href="@{/about}" class="nav-capsule" th:classappend="${active=='about'}?'active'">
+                <span>📄 Technical Dossier</span>
+                <span class="capsule-count">05</span>
+            </a>
+        </div>
+
+        <div class="capsule-group-right">
+            <th:block th:if="${session.loggedInUser != null}">
+                <th:block th:if="${session.loggedInUser.role.name() == 'USER'}">
+                    <a th:href="@{/user/dashboard}" class="nav-capsule" th:classappend="${active=='dashboard'}?'active'">
+                        <span>📊 Driver Center</span>
+                    </a>
+                    <a th:href="@{/user/book}" class="nav-capsule" th:classappend="${active=='book'}?'active'" style="background:var(--sunshine-yellow);color:#0d0d0d">
+                        <span>⚡ Reserve Slot</span>
+                    </a>
+                    <a th:href="@{/user/session}" class="nav-capsule" th:classappend="${active=='session'}?'active'">
+                        <span>🔋 Live Telemetry</span>
+                    </a>
+                    <a th:href="@{/user/bookings}" class="nav-capsule" th:classappend="${active=='bookings'}?'active'">
+                        <span>📅 Bookings</span>
+                    </a>
+                    <a th:href="@{/user/vehicles}" class="nav-capsule" th:classappend="${active=='vehicles'}?'active'">
+                        <span>🚗 EV Fleet</span>
+                    </a>
+                </th:block>
+                <th:block th:if="${session.loggedInUser.role.name() == 'ADMIN'}">
+                    <a th:href="@{/admin/dashboard}" class="nav-capsule" th:classappend="${active=='admin-dashboard'}?'active'" style="background:var(--pitch-black);color:#ffffff">
+                        <span>⚙️ Operations Center</span>
+                    </a>
+                    <a th:href="@{/admin/chargers}" class="nav-capsule" th:classappend="${active=='admin-chargers'}?'active'">
+                        <span>🔌 Charger Health</span>
+                    </a>
+                    <a th:href="@{/admin/energy}" class="nav-capsule" th:classappend="${active=='admin-energy'}?'active'">
+                        <span>⚡ Energy Grid</span>
+                    </a>
+                    <a th:href="@{/admin/reports}" class="nav-capsule" th:classappend="${active=='admin-reports'}?'active'">
+                        <span>📑 CSV Reports</span>
+                    </a>
+                </th:block>
+            </th:block>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== FLASH ALERTS ===================== -->
+<div th:fragment="flash" class="container" style="padding-top:14px">
+    <div th:if="${success}" class="alert alert-success">
+        <span style="font-weight:800">✓ CONFIRMED:</span> <span th:text="${success}">Operation completed.</span>
+    </div>
+    <div th:if="${error}" class="alert alert-error">
+        <span style="font-weight:800">⚠ ATTENTION:</span> <span th:text="${error}">An error occurred.</span>
+    </div>
+</div>
+
+<!-- ===================== FOOTER (DARKSPOT & AEGIS CONVERGENCE) ===================== -->
+<footer th:fragment="footer" class="footer-tactical">
+    <div class="container-wide">
+        <div class="footer-inner">
+            <div>
+                <div class="brand-logo" style="margin-bottom:8px">
+                    <span class="brand-title" style="font-size:1.2rem">SMART EV</span>
+                    <span class="brand-pill-pink">INTELLIGENCE</span>
+                </div>
+                <p style="font-family:var(--font-body);font-size:0.85rem;color:var(--text-secondary);max-width:380px;line-height:1.6">
+                    Autonomous electric mobility charging network. Engineered with Java 21, Spring Boot 3.3.4, Leaflet GIS, and pure JDBC transactional persistence.
+                </p>
+            </div>
+            <div>
+                <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:12px;color:var(--pitch-black)">
+                    Platform Navigation
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;font-weight:600">
+                    <a th:href="@{/}">System Overview</a>
+                    <a th:href="@{/map}">Interactive Tactical Map</a>
+                    <a th:href="@{/stations}">Charging Station Directory</a>
+                    <a th:href="@{/route-planner}">Corridor Route Planner</a>
+                    <a th:href="@{/sustainability}">Decarbonization Analytics</a>
+                </div>
+            </div>
+            <div>
+                <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:12px;color:var(--pitch-black)">
+                    System Architecture
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary)">
+                    <a th:href="@{/about}" style="font-weight:700;color:var(--pitch-black)">Java OOP Specifications →</a>
+                    <span>• Layered MVC Architecture</span>
+                    <span>• Raw JDBC + Connection Pool</span>
+                    <span>• OpenPDF Dynamic Tax Invoices</span>
+                    <span>• Polymorphic Payment Dispatch</span>
+                </div>
+            </div>
+            <div>
+                <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:12px;color:var(--pitch-black)">
+                    Demo Credentials
+                </div>
+                <div style="font-family:var(--font-mono);font-size:0.75rem;background:var(--bg-surface-2);padding:12px;border-radius:10px;border:1.5px solid var(--border-dark);box-shadow:2px 2px 0px var(--border-dark)">
+                    <div><strong>Admin:</strong> admin@smartev.com / admin123</div>
+                    <div style="margin-top:6px"><strong>Driver:</strong> rahul@smartev.com / user123</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 SMART EV CHARGING PLATFORM • SHINCHAN ONLINE HACKATHON 2026</span>
+            <span>PROJECTION: WGS84 • LEAFLET GIS • DETERMINISTIC GRID TELEMETRY</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Scripts Fragment -->
+<th:block th:fragment="scripts">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script th:src="@{/js/main.js}"></script>
+</th:block>
+
+</body>
+</html>

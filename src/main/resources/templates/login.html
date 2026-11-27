@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Portal | Smart EV Charging')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('login')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:40px 0 80px">
+    <div class="container" style="max-width:520px;margin:0 auto">
+        <!-- Auth Card -->
+        <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:32px;box-shadow:var(--shadow-tactical)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:12px">
+                <div>
+                    <span class="badge-tag badge-dark" style="font-size:0.65rem">SECURITY CHECKPOINT</span>
+                    <h1 style="font-family:var(--font-heading);font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;margin-top:4px">
+                        PLATFORM SIGN-IN
+                    </h1>
+                </div>
+                <div class="clock-capsule" style="font-size:0.75rem">
+                    <span class="pulse-dot"></span>
+                    GATEWAY 01
+                </div>
+            </div>
+
+            <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);margin-bottom:20px">
+                Authenticate with verified credentials to manage EV charging telemetry, slot bookings, and fleet parameters.
+            </p>
+
+            <div th:if="${param.logout}" class="badge-tag badge-green" style="display:block;margin-bottom:16px;padding:8px 12px">
+                ✓ Session terminated safely. You have been logged out.
+            </div>
+            <div th:if="${error}" class="badge-tag" style="display:block;margin-bottom:16px;padding:8px 12px;background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4" th:text="${error}">
+                Invalid credentials.
+            </div>
+
+            <form method="post" th:action="@{/login}" id="loginForm" style="display:flex;flex-direction:column;gap:16px">
+                <input type="hidden" name="redirect" th:value="${redirect}">
+                <div>
+                    <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">
+                        OPERATOR EMAIL
+                    </label>
+                    <input type="email" id="emailInput" name="email" th:value="${email}" required placeholder="operator@smartev.com"
+                           class="tactical-input" style="width:100%">
+                </div>
+
+                <div>
+                    <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">
+                        ACCESS KEY (PASSWORD)
+                    </label>
+                    <input type="password" id="passwordInput" name="password" required placeholder="••••••••••••"
+                           class="tactical-input" style="width:100%">
+                </div>
+
+                <button class="btn btn-primary-tactical" type="submit" style="width:100%;margin-top:6px">
+                    ⚡ AUTHENTICATE & ENTER
+                </button>
+            </form>
+
+            <!-- Quick Demo Credentials Chips (Aegis Tactical Preset) -->
+            <div style="margin-top:24px;padding-top:18px;border-top:1px dashed var(--border-color)">
+                <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:700;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase">
+                    PRE-CONFIGURED DEMO CREDENTIALS (CLICK TO AUTO-FILL):
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <button type="button" onclick="fillCreds('rahul@smartev.com', 'user123')"
+                            style="background:var(--bg-secondary);border:1px solid var(--border-dark);border-radius:var(--radius-sm);padding:8px 10px;text-align:left;cursor:pointer">
+                        <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700">👤 DRIVER ACCOUNT</div>
+                        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-secondary)">rahul@smartev.com</div>
+                    </button>
+                    <button type="button" onclick="fillCreds('admin@smartev.com', 'admin123')"
+                            style="background:var(--bg-secondary);border:1px solid var(--border-dark);border-radius:var(--radius-sm);padding:8px 10px;text-align:left;cursor:pointer">
+                        <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700">🛡️ ADMIN PORTAL</div>
+                        <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-secondary)">admin@smartev.com</div>
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top:20px;text-align:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                New to the platform? <a th:href="@{/register}" style="color:var(--green-dark);font-weight:700">Register new EV driver profile →</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+function fillCreds(email, pass) {
+    document.getElementById('emailInput').value = email;
+    document.getElementById('passwordInput').value = pass;
+}
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

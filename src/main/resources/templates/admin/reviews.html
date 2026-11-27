@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review Moderation | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reviews')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">QUALITY SURVEILLANCE</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">USER FEEDBACK & COMMUNITY VERIFICATION</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    STATION REVIEW MODERATION
+                </h1>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('reviews')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            ALL SUBMITTED REVIEWS (<span th:text="${#lists.size(reviews)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            ADMINISTRATIVE STATUS OVERRIDE
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>REF</th>
+                                <th>STATION</th>
+                                <th>AUTHOR</th>
+                                <th>RATING</th>
+                                <th>COMMENT</th>
+                                <th>DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="r : ${reviews}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="'#RV-' + ${r.reviewId}">#RV-1</td>
+                                <td style="font-family:var(--font-mono)" th:text="'Station #' + ${r.stationId}">Station #1</td>
+                                <td style="font-weight:700" th:text="${r.userName}">Driver</td>
+                                <td>
+                                    <span class="badge-tag badge-yellow" th:text="${r.rating} + ' ★'">5.0 ★</span>
+                                </td>
+                                <td style="font-size:0.85rem;max-width:280px" th:text="${r.comment}">Clean and fast charging bays.</td>
+                                <td style="font-family:var(--font-mono)" th:text="${r.createdAt != null} ? ${#temporals.format(r.createdAt,'dd MMM yyyy')} : '—'">28 Nov 2026</td>
+                                <td>
+                                    <span th:if="${r.status == 'APPROVED'}" class="badge-tag badge-green">APPROVED</span>
+                                    <span th:if="${r.status == 'PENDING'}" class="badge-tag badge-yellow">PENDING</span>
+                                    <span th:if="${r.status == 'REJECTED'}" class="badge-tag" style="background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4">REJECTED</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:6px">
+                                        <form th:if="${r.status != 'APPROVED'}" method="post" th:action="@{/admin/reviews/{id}/status(id=${r.reviewId})}">
+                                            <input type="hidden" name="status" value="APPROVED">
+                                            <button class="btn btn-primary-tactical btn-sm" type="submit">✓ APPROVE</button>
+                                        </form>
+                                        <form th:if="${r.status != 'REJECTED'}" method="post" th:action="@{/admin/reviews/{id}/status(id=${r.reviewId})}">
+                                            <input type="hidden" name="status" value="REJECTED">
+                                            <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 8px;font-family:var(--font-mono);font-size:0.75rem;cursor:pointer" type="submit">✕ REJECT</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(reviews)}">
+                                <td colspan="8" style="text-align:center;padding:24px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                    No reviews submitted yet.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

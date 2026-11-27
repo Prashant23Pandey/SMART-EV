@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${station.stationName})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: ticker}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: navbar('stations')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container-wide" style="padding:20px 0 50px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px">
+        <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                <span class="badge-tag badge-green">STATION DOSSIER</span>
+                <span class="badge-tag" style="background:var(--yellow-status)" th:text="${station.status}">AVAILABLE</span>
+                <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">ID: #<span th:text="${station.stationId}">1</span></span>
+            </div>
+            <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:800;letter-spacing:-0.03em" th:text="${station.stationName}">
+                NIET Smart EV Charging Station
+            </h1>
+            <p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-secondary);margin-top:2px">
+                📍 <span th:text="${station.address}">Address</span> • <span th:text="${station.location}">Location</span> • Contact: <span th:text="${station.contactNumber}">Phone</span>
+            </p>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${station.latitude} + ',' + ${station.longitude}" target="_blank" class="btn btn-outline btn-pill">
+                Directions ↗
+            </a>
+            <a th:if="${station.availableChargers > 0}" th:href="@{/user/book(stationId=${station.stationId})}" class="btn btn-primary-tactical btn-pill">
+                ⚡ Reserve Charging Slot
+            </a>
+            <form th:if="${station.availableChargers == 0}" method="post" th:action="@{/user/waitlist/join/{id}(id=${station.stationId})}">
+                <button type="submit" class="btn btn-dark btn-pill">
+                    ⏳ Join Virtual Waitlist Queue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Telemetry Grid -->
+    <div class="telemetry-grid">
+        <div class="telemetry-card">
+            <div class="card-top-row">
+                <span class="card-index">01</span>
+                <span class="card-category cat-network">CAPACITY</span>
+            </div>
+            <div class="card-label">TOTAL CHARGING BAYS</div>
+            <div class="card-value" th:text="${station.totalChargers}">4</div>
+            <div class="card-sub">
+                <span>Multi-standard hardware</span>
+                <span style="font-weight:700">WGS84 FIXED</span>
+            </div>
+        </div>
+
+        <div class="telemetry-card">
+            <div class="card-top-row">
+                <span class="card-index">02</span>
+                <span class="card-category cat-telemetry">LIVE STATUS</span>
+            </div>
+            <div class="card-label">AVAILABLE NOW</div>
+            <div class="card-value" style="color:var(--green-dark)" th:text="${availableCount}">2</div>
+            <div class="card-sub">
+                <span>Ready for immediate docking</span>
+                <span style="color:var(--green-dark);font-weight:700">ONLINE</span>
+            </div>
+        </div>
+
+        <div class="telemetry-card">
+            <div class="card-top-row">
+                <span class="card-index">03</span>
+                <span class="card-category cat-readiness">RATING</span>
+            </div>
+            <div class="card-label">COMMUNITY RATING</div>
+            <div class="card-value" th:text="${station.rating} + ' ★'">4.8 ★</div>
+            <div class="card-sub">
+                <span th:text="${#lists.size(reviews)} + ' verified reviews'">4 reviews</span>
+                <span style="color:var(--green-dark);font-weight:700">VERIFIED</span>
+            </div>
+        </div>
+
+        <div class="telemetry-card">
+            <div class="card-top-row">
+                <span class="card-index">04</span>
+                <span class="card-category cat-sessions">LOAD</span>
+            </div>
+            <div class="card-label">GRID UTILIZATION</div>
+            <div class="card-value" th:text="${station.utilization} + '%'">50%</div>
+            <div class="card-sub">
+                <span>Operating hours: <span th:text="${station.openingTime} + ' - ' + ${station.closingTime}">06:00 - 23:00</span></span>
+                <span style="font-weight:700">ACTIVE</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content: Chargers Table + Station Info -->
+    <div style="display:grid;grid-template-columns:1fr;gap:20px;margin-top:20px" class="station-details-split">
+        <!-- Chargers Inventory Table -->
+        <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;box-shadow:var(--shadow-tactical)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div>
+                    <h3 style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800">Charger Bay Inventory</h3>
+                    <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">Live operational telemetrics per dispenser unit</p>
+                </div>
+                <span class="badge-tag" th:text="${#lists.size(chargers)} + ' UNITS'">4 UNITS</span>
+            </div>
+
+            <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                <table class="tactical-table">
+                    <thead>
+                        <tr>
+                            <th>Unit Number</th>
+                            <th>Technology</th>
+                            <th>Connector</th>
+                            <th>Max Power</th>
+                            <th>Tariff</th>
+                            <th>Real-Time Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${chargers}">
+                            <td style="font-family:var(--font-mono);font-weight:700" th:text="${c.chargerNumber}">DC-01</td>
+                            <td th:text="${c.chargerType.label()}">DC Fast</td>
+                            <td><span class="badge-tag badge-outline" th:text="${c.connectorType}">CCS-2</span></td>
+                            <td style="font-family:var(--font-mono)" th:text="${c.powerRating} + ' kW'">50 kW</td>
+                            <td style="font-family:var(--font-mono);font-weight:700" th:text="'₹ ' + ${c.pricePerKwh} + '/kWh'">₹ 14.5</td>
+                            <td>
+                                <span class="badge-tag"
+                                      th:classappend="${c.status.name() == 'AVAILABLE'} ? 'badge-green' : (${c.status.name() == 'OCCUPIED'} ? '' : 'badge-outline')"
+                                      th:text="${c.status}">AVAILABLE</span>
+                            </td>
+                            <td>
+                                <a th:if="${c.status.name() == 'AVAILABLE'}"
+                                   th:href="@{/user/book(stationId=${station.stationId},chargerId=${c.chargerId})}"
+                                   class="btn btn-primary-tactical btn-sm">Book Bay</a>
+                                <span th:if="${c.status.name() != 'AVAILABLE'}" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">In Use</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Station Amenities & Pricing Policies -->
+        <div style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:22px;box-shadow:var(--shadow-tactical)">
+            <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800;margin-bottom:12px">Amenities & Tariff Protocol</h3>
+            
+            <div style="margin-bottom:14px">
+                <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;margin-bottom:6px">FACILITIES AVAILABLE</div>
+                <div class="facilities-pills">
+                    <span class="facility-pill" th:each="fac : ${#strings.arraySplit(station.facilities, ',')}" th:text="${#strings.trim(fac)}">WiFi</span>
+                </div>
+            </div>
+
+            <div style="background:var(--bg-main);border-left:4px solid var(--green-primary);padding:12px 14px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-family:var(--font-mono);font-size:0.8rem">
+                <div><strong>Tariff Policy:</strong> <span th:text="${station.pricingNotes}">Transparent pricing.</span></div>
+                <div style="margin-top:4px;color:var(--text-muted)">Opening Hours: <span th:text="${station.openingTime} + ' to ' + ${station.closingTime}">07:00 - 23:00</span></div>
+            </div>
+        </div>
+
+        <!-- Verified Reviews Section -->
+        <div style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:22px;box-shadow:var(--shadow-tactical)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                <div>
+                    <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800">Verified Driver Reviews</h3>
+                    <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">Feedback from drivers who completed charging sessions here</p>
+                </div>
+                <span class="badge-tag badge-green" th:text="${station.rating} + ' ★ AVERAGE'">4.8 ★</span>
+            </div>
+
+            <!-- Existing Reviews List -->
+            <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+                <div th:each="rev : ${reviews}" style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                        <span style="font-weight:700;font-size:0.9rem" th:text="${rev.userName}">User Name</span>
+                        <span style="font-family:var(--font-mono);color:#D97706;font-weight:700" th:text="${rev.rating} + ' ★'">5 ★</span>
+                    </div>
+                    <p style="font-size:0.85rem;color:var(--text-secondary)" th:text="${rev.comment}">Great fast charging experience.</p>
+                </div>
+                <div th:if="${#lists.isEmpty(reviews)}" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);text-align:center;padding:16px">
+                    No community reviews recorded yet.
+                </div>
+            </div>
+
+            <!-- Add Review Form (for logged-in users) -->
+            <div th:if="${session.loggedInUser != null}" style="border-top:1px dashed var(--border-color);padding-top:16px">
+                <h4 style="font-family:var(--font-heading);font-size:1rem;font-weight:800;margin-bottom:10px">Leave Your Verified Review</h4>
+                <form method="post" th:action="@{/user/reviews/add}">
+                    <input type="hidden" name="stationId" th:value="${station.stationId}">
+                    <div style="display:grid;grid-template-columns:120px 1fr;gap:12px;margin-bottom:10px">
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>RATING</label>
+                            <select name="rating" class="form-control" style="font-family:var(--font-mono)">
+                                <option value="5">5 ★★★★★</option>
+                                <option value="4">4 ★★★★☆</option>
+                                <option value="3">3 ★★★☆☆</option>
+                                <option value="2">2 ★★☆☆☆</option>
+                                <option value="1">1 ★☆☆☆☆</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>YOUR FEEDBACK</label>
+                            <input type="text" name="comment" class="form-control" placeholder="Share charging speed, accessibility, amenities..." required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm btn-pill">Submit Review ✍</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

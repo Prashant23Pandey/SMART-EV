@@ -1,0 +1,328 @@
+package com.smartev.controller;
+
+import com.smartev.dto.AdminDashboardStats;
+import com.smartev.model.Charger;
+import com.smartev.model.ChargerStatus;
+import com.smartev.model.ChargerType;
+import com.smartev.model.ChargingStation;
+import com.smartev.model.Payment;
+import com.smartev.model.StationStatus;
+import com.smartev.service.BookingService;
+import com.smartev.service.ChargerService;
+import com.smartev.service.EnergyManagementService;
+import com.smartev.service.PaymentService;
+import com.smartev.service.RecommendationService;
+import com.smartev.service.ReportService;
+import com.smartev.service.SessionService;
+import com.smartev.service.StationService;
+import com.smartev.service.UserService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalTime;
+import java.util.List;
+
+/** All ADMIN pages and actions (guarded by AuthInterceptor + AdminInterceptor). */
+@Controller
+@RequestMapping("/admin")
+public class AdminController {
+
+    private final UserService userService;
+    private final StationService stationService;
+    private final ChargerService chargerService;
+    private final BookingService bookingService;
+    private final SessionService sessionService;
+    private final PaymentService paymentService;
+    private final EnergyManagementService energyService;
+    private final RecommendationService recommendationService;
+    private final ReportService reportService;
+    private final com.smartev.service.SlotService slotService;
+    private final com.smartev.service.ReviewService reviewService;
+    private final com.smartev.repository.AuditLogRepository auditLogRepository;
+
+    public AdminController(UserService userService, StationService stationService, ChargerService chargerService,
+                           BookingService bookingService, SessionService sessionService, PaymentService paymentService,
+                           EnergyManagementService energyService, RecommendationService recommendationService,
+                           ReportService reportService, com.smartev.service.SlotService slotService,
+                           com.smartev.service.ReviewService reviewService,
+                           com.smartev.repository.AuditLogRepository auditLogRepository) {
+        this.userService = userService;
+        this.stationService = stationService;
+        this.chargerService = chargerService;
+        this.bookingService = bookingService;
+        this.sessionService = sessionService;
+        this.paymentService = paymentService;
+        this.energyService = energyService;
+        this.recommendationService = recommendationService;
+        this.reportService = reportService;
+        this.slotService = slotService;
+        this.reviewService = reviewService;
+        this.auditLogRepository = auditLogRepository;
+    }
+
+    // ---- Dashboard -------------------------------------------------------
+    @GetMapping("/dashboard")
+    public String dashboard(Model model, HttpSession session) {
+        AdminDashboardStats stats = new AdminDashboardStats();
+        stats.setTotalUsers(userService.countUsers());
+        stats.setTotalStations(stationService.count());
+        stats.setTotalChargers(chargerService.countAll());
+        stats.setAvailableChargers(chargerService.countByStatus(ChargerStatus.AVAILABLE));
+        stats.setOccupiedChargers(chargerService.countByStatus(ChargerStatus.OCCUPIED));
+        stats.setActiveSessions(sessionService.countActive());
+        stats.setTodaysBookings(bookingService.countTodays());
+        stats.setTodaysEnergy(energyService.energyToday());
+        stats.setTodaysRevenue(paymentService.todaysRevenue());
+        stats.setTotalRevenue(paymentService.totalRevenue());
+
+        model.addAttribute("stats", stats);
+        model.addAttribute("activeSessions", sessionService.findActive());
+        model.addAttribute("byStation", energyService.byStation());
+        model.addAttribute("byHour", energyService.byHour());
+        model.addAttribute("recentBookings", bookingService.findTodays());
+        addCurrentUser(model, session);
+        return "admin/dashboard";
+    }
+
+    // ---- Manage users ----------------------------------------------------
+    @GetMapping("/users")
+    public String users(Model model, HttpSession session) {
+        model.addAttribute("users", userService.findAll());
+        addCurrentUser(model, session);
+        return "admin/users";
+    }
+
+    @PostMapping("/users/delete/{id}")
+    public String deleteUser(@PathVariable int id, RedirectAttributes ra) {
+        userService.delete(id);
+        ra.addFlashAttribute("success", "User deleted.");
+        return "redirect:/admin/users";
+    }
+
+    // ---- Manage stations -------------------------------------------------
+    @GetMapping("/stations")
+    public String stations(Model model, HttpSession session) {
+        model.addAttribute("stations", stationService.findAll());
+        model.addAttribute("statuses", StationStatus.values());
+        addCurrentUser(model, session);
+        return "admin/stations";
+    }
+
+    @PostMapping("/stations/add")
+    public String addStation(@RequestParam String stationName, @RequestParam String location,
+                             @RequestParam(required = false) String address,
+                             @RequestParam(required = false) String contactNumber,
+                             @RequestParam(required = false) String openingTime,
+                             @RequestParam(required = false) String closingTime,
+                             @RequestParam String status, RedirectAttributes ra) {
+        try {
+            LocalTime open = (openingTime == null || openingTime.isBlank()) ? null : LocalTime.parse(openingTime);
+            LocalTime close = (closingTime == null || closingTime.isBlank()) ? null : LocalTime.parse(closingTime);
+            stationService.create(stationName, location, address, contactNumber, open, close, StationStatus.valueOf(status));
+            ra.addFlashAttribute("success", "Station added.");
+        } catch (RuntimeException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/stations";
+    }
+
+    @PostMapping("/stations/update/{id}")
+    public String updateStation(@PathVariable int id, @RequestParam String stationName, @RequestParam String location,
+                                @RequestParam(required = false) String address,
+                                @RequestParam(required = false) String contactNumber,
+                                @RequestParam(required = false) String openingTime,
+                                @RequestParam(required = false) String closingTime,
+                                @RequestParam String status, RedirectAttributes ra) {
+        ChargingStation st = stationService.findById(id);
+        st.setStationName(stationName);
+        st.setLocation(location);
+        st.setAddress(address);
+        st.setContactNumber(contactNumber);
+        st.setOpeningTime((openingTime == null || openingTime.isBlank()) ? null : LocalTime.parse(openingTime));
+        st.setClosingTime((closingTime == null || closingTime.isBlank()) ? null : LocalTime.parse(closingTime));
+        st.setStatus(StationStatus.valueOf(status));
+        stationService.update(st);
+        ra.addFlashAttribute("success", "Station updated.");
+        return "redirect:/admin/stations";
+    }
+
+    @PostMapping("/stations/delete/{id}")
+    public String deleteStation(@PathVariable int id, RedirectAttributes ra) {
+        stationService.delete(id);
+        ra.addFlashAttribute("success", "Station deleted.");
+        return "redirect:/admin/stations";
+    }
+
+    // ---- Manage chargers -------------------------------------------------
+    @GetMapping("/chargers")
+    public String chargers(Model model, HttpSession session) {
+        model.addAttribute("chargers", chargerService.findAll());
+        model.addAttribute("stations", stationService.findAll());
+        model.addAttribute("types", ChargerType.values());
+        model.addAttribute("statuses", ChargerStatus.values());
+        addCurrentUser(model, session);
+        return "admin/chargers";
+    }
+
+    @PostMapping("/chargers/add")
+    public String addCharger(@RequestParam int stationId, @RequestParam String chargerNumber,
+                             @RequestParam String chargerType, @RequestParam double powerRating,
+                             @RequestParam double pricePerKwh, @RequestParam String status, RedirectAttributes ra) {
+        try {
+            chargerService.create(stationId, chargerNumber, ChargerType.valueOf(chargerType),
+                    powerRating, pricePerKwh, ChargerStatus.valueOf(status));
+            ra.addFlashAttribute("success", "Charger added.");
+        } catch (RuntimeException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/admin/chargers";
+    }
+
+    @PostMapping("/chargers/status/{id}")
+    public String changeChargerStatus(@PathVariable int id, @RequestParam String status, RedirectAttributes ra) {
+        chargerService.changeStatus(id, ChargerStatus.valueOf(status));
+        ra.addFlashAttribute("success", "Charger status updated.");
+        return "redirect:/admin/chargers";
+    }
+
+    @PostMapping("/chargers/delete/{id}")
+    public String deleteCharger(@PathVariable int id, RedirectAttributes ra) {
+        chargerService.delete(id);
+        ra.addFlashAttribute("success", "Charger deleted.");
+        return "redirect:/admin/chargers";
+    }
+
+    // ---- Manage slots (view per station/date) ---------------------------
+    @GetMapping("/slots")
+    public String slots(@RequestParam(required = false) Integer stationId,
+                        @RequestParam(required = false) Integer chargerId,
+                        @RequestParam(required = false) String date,
+                        Model model, HttpSession session) {
+        java.time.LocalDate selectedDate = (date == null || date.isBlank()) ? java.time.LocalDate.now() : java.time.LocalDate.parse(date);
+        model.addAttribute("stations", stationService.findAll());
+        model.addAttribute("selectedDate", selectedDate);
+        model.addAttribute("stationId", stationId);
+        model.addAttribute("chargerId", chargerId);
+        if (stationId != null) {
+            model.addAttribute("chargers", chargerService.findByStation(stationId));
+            if (chargerId != null) {
+                ChargingStation st = stationService.findById(stationId);
+                model.addAttribute("slots", slotServiceForAdmin(chargerId, stationId, selectedDate, st));
+            }
+        }
+        addCurrentUser(model, session);
+        return "admin/slots";
+    }
+
+    private List<com.smartev.model.ChargingSlot> slotServiceForAdmin(int chargerId, int stationId,
+                                                                     java.time.LocalDate date, ChargingStation st) {
+        return slotService.slotsFor(chargerId, stationId, date, st.getOpeningTime(), st.getClosingTime());
+    }
+
+    // ---- Manage bookings -------------------------------------------------
+    @GetMapping("/bookings")
+    public String bookings(Model model, HttpSession session) {
+        model.addAttribute("bookings", bookingService.findAll());
+        addCurrentUser(model, session);
+        return "admin/bookings";
+    }
+
+    @PostMapping("/bookings/cancel/{id}")
+    public String cancelBooking(@PathVariable int id, RedirectAttributes ra) {
+        bookingService.adminCancel(id);
+        ra.addFlashAttribute("success", "Booking cancelled and slot released.");
+        return "redirect:/admin/bookings";
+    }
+
+    // ---- Charging sessions ----------------------------------------------
+    @GetMapping("/sessions")
+    public String sessions(Model model, HttpSession session) {
+        model.addAttribute("sessions", sessionService.findAll());
+        addCurrentUser(model, session);
+        return "admin/sessions";
+    }
+
+    // ---- Energy monitoring ----------------------------------------------
+    @GetMapping("/energy")
+    public String energy(Model model, HttpSession session) {
+        model.addAttribute("today", energyService.energyToday());
+        model.addAttribute("week", energyService.energyThisWeek());
+        model.addAttribute("month", energyService.energyThisMonth());
+        model.addAttribute("byStation", energyService.byStation());
+        model.addAttribute("byCharger", energyService.byCharger());
+        model.addAttribute("byHour", energyService.byHour());
+        model.addAttribute("insights", energyService.insights());
+        addCurrentUser(model, session);
+        return "admin/energy";
+    }
+
+    // ---- Reports + CSV export (File Handling) ---------------------------
+    @GetMapping("/reports")
+    public String reports(Model model, HttpSession session) {
+        model.addAttribute("totalRevenue", paymentService.totalRevenue());
+        model.addAttribute("payments", paymentService.findAll());
+        addCurrentUser(model, session);
+        return "admin/reports";
+    }
+
+    @GetMapping("/reports/export")
+    public ResponseEntity<Resource> export(@RequestParam String type, RedirectAttributes ra) throws IOException {
+        File file = switch (type) {
+            case "bookings" -> reportService.exportBookings();
+            case "energy" -> reportService.exportEnergy();
+            default -> reportService.exportSessions();
+        };
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(new FileSystemResource(file));
+    }
+
+    @PostMapping("/payments/confirm/{id}")
+    public String confirmPayment(@PathVariable int id, RedirectAttributes ra) {
+        paymentService.confirm(id);
+        ra.addFlashAttribute("success", "Payment marked SUCCESS.");
+        return "redirect:/admin/reports";
+    }
+
+    // ---- Review Moderation ----------------------------------------------
+    @GetMapping("/reviews")
+    public String reviews(Model model, HttpSession session) {
+        model.addAttribute("reviews", reviewService.findAll());
+        addCurrentUser(model, session);
+        return "admin/reviews";
+    }
+
+    @PostMapping("/reviews/{id}/status")
+    public String moderateReview(@PathVariable int id, @RequestParam String status, RedirectAttributes ra) {
+        reviewService.updateStatus(id, status);
+        ra.addFlashAttribute("success", "Review status updated to " + status);
+        return "redirect:/admin/reviews";
+    }
+
+    // ---- Audit Logs -----------------------------------------------------
+    @GetMapping("/audit-logs")
+    public String auditLogs(Model model, HttpSession session) {
+        model.addAttribute("logs", auditLogRepository.findRecent());
+        addCurrentUser(model, session);
+        return "admin/audit-logs";
+    }
+
+    private void addCurrentUser(Model model, HttpSession session) {
+        model.addAttribute("currentUser", com.smartev.util.SessionUtil.currentUser(session));
+    }
+}

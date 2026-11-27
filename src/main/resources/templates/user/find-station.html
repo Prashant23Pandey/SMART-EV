@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Find Station')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('find')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<div class="container dash">
+    <aside th:replace="~{fragments/user-sidebar :: sidebar('find')}"></aside>
+
+    <div class="dash-main">
+        <h1 style="color:var(--white);margin-bottom:4px">Find a Charging Station</h1>
+        <p style="color:var(--muted);margin-bottom:22px">Results ranked by availability, price and waiting time.</p>
+
+        <form class="search-bar card" method="get" th:action="@{/user/find-station}">
+            <div class="field"><label>Location</label>
+                <input type="text" name="location" th:value="${location}" placeholder="City or name"></div>
+            <div class="field"><label>Charger Type</label>
+                <select name="chargerType">
+                    <option value="">Any</option>
+                    <option value="AC" th:selected="${chargerType=='AC'}">AC</option>
+                    <option value="DC FAST" th:selected="${chargerType=='DC FAST'}">DC Fast</option>
+                    <option value="DC RAPID" th:selected="${chargerType=='DC RAPID'}">DC Rapid</option>
+                </select></div>
+            <div class="field"><label>Max Price ₹/kWh</label>
+                <input type="number" name="maxPrice" step="0.5" min="0" th:value="${maxPrice}" placeholder="Any"></div>
+            <div class="field"><label>Min Available</label>
+                <input type="number" name="minAvailable" min="0" th:value="${minAvailable}" placeholder="0"></div>
+            <button class="btn btn-green" type="submit">Search</button>
+        </form>
+
+        <div th:if="${#lists.isEmpty(stations)}" class="card text-center"><p>No stations match your search.</p></div>
+
+        <div class="grid cols-3">
+            <div th:each="s : ${stations}" class="card station-card" th:classappend="${s.recommended}?'recommended'">
+                <div class="name" th:text="${s.stationName}">Station</div>
+                <div class="loc">📍 <span th:text="${s.location}">Location</span></div>
+                <div class="station-meta">
+                    <span class="chip" th:text="${s.availableChargers} + '/' + ${s.totalChargers} + ' free'">0/0</span>
+                    <span class="chip" th:text="${s.chargerTypes}">AC</span>
+                    <span class="chip">₹<span th:text="${s.minPricePerKwh}">0</span>/kWh</span>
+                </div>
+                <div class="station-meta">
+                    <span class="badge" th:classappend="'badge-'+${s.status.name()}" th:text="${s.status}">STATUS</span>
+                    <span class="chip">⏱ <span th:text="${s.estimatedWaitingMinutes}">0</span> min</span>
+                </div>
+                <div class="station-actions">
+                    <a th:href="@{/stations/{id}(id=${s.stationId})}" class="btn btn-ghost btn-sm">Details</a>
+                    <a th:href="@{/user/book(stationId=${s.stationId})}" class="btn btn-green btn-sm">Book Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

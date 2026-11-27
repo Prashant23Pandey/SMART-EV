@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: ticker}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container-wide" style="padding:20px 0 50px">
+    <div style="display:grid;grid-template-columns:1fr;gap:20px" class="dash-grid">
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px" class="dash-inner-layout">
+            
+            <!-- User Sidebar -->
+            <div th:replace="~{fragments/user-sidebar :: sidebar('dashboard')}"></div>
+
+            <!-- Main Dashboard Area -->
+            <div>
+                <!-- Welcome Banner -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;margin-bottom:20px;box-shadow:var(--shadow-tactical);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                            <span class="badge-tag badge-green">AUTHENTICATED DRIVER</span>
+                            <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">USER ID: #<span th:text="${currentUser.userId}">1</span></span>
+                        </div>
+                        <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.03em">
+                            Welcome, <span th:text="${currentUser.name}">Rahul Sharma</span> 👋
+                        </h1>
+                        <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">
+                            Connected EV mobility hub • Status: Nominal • <span th:text="${#lists.size(vehicles)}">2</span> Registered EVs
+                        </p>
+                    </div>
+                    <div style="display:flex;gap:8px">
+                        <a th:href="@{/user/book}" class="btn btn-primary-tactical btn-sm btn-pill">⚡ Book Slot</a>
+                        <a th:href="@{/map}" class="btn btn-dark btn-sm btn-pill">🗺️ Live Map</a>
+                    </div>
+                </div>
+
+                <!-- Telemetry Metrics Grid -->
+                <div class="telemetry-grid" style="margin-top:0">
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">01</span>
+                            <span class="card-category cat-network">RESERVATIONS</span>
+                        </div>
+                        <div class="card-label">TOTAL BOOKINGS</div>
+                        <div class="card-value" th:text="${stats.totalBookings}">0</div>
+                        <div class="card-sub">
+                            <span th:text="'Upcoming: ' + ${stats.upcomingBookings}">Upcoming: 0</span>
+                            <span style="font-weight:700">VERIFIED</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">02</span>
+                            <span class="card-category cat-telemetry">POWER</span>
+                        </div>
+                        <div class="card-label">ENERGY CONSUMED</div>
+                        <div class="card-value" th:text="${stats.totalEnergyConsumed} + ' kWh'">0 kWh</div>
+                        <div class="card-sub">
+                            <span>Total dispensed</span>
+                            <span style="color:var(--green-dark);font-weight:700">AUDITED</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">03</span>
+                            <span class="card-category cat-energy">EXPENDITURE</span>
+                        </div>
+                        <div class="card-label">TOTAL SPENT</div>
+                        <div class="card-value" th:text="'₹ ' + ${stats.totalAmountSpent}">₹ 0</div>
+                        <div class="card-sub">
+                            <span>Simulated settlements</span>
+                            <span style="color:var(--green-dark);font-weight:700">PAID</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">04</span>
+                            <span class="card-category cat-readiness">OFFSET</span>
+                        </div>
+                        <div class="card-label">CO2 AVOIDED</div>
+                        <div class="card-value" style="color:var(--green-dark)" th:text="${co2Saved} + ' kg'">0 kg</div>
+                        <div class="card-sub">
+                            <span>vs Petrol vehicle</span>
+                            <span style="color:var(--green-dark);font-weight:700">CLEAN MOBILITY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications & In-App Alerts -->
+                <div th:if="${!#lists.isEmpty(notifications)}" style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:18px;margin-bottom:20px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-weight:800;font-size:1.05rem">
+                            🔔 Driver Notifications & Corridor Alerts
+                        </div>
+                        <span class="badge-tag" th:text="${unreadNotifs} + ' UNREAD'">0 UNREAD</span>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <div th:each="n : ${notifications}" style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+                            <div>
+                                <div style="font-weight:700;font-size:0.85rem" th:text="${n.title}">Notification Title</div>
+                                <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)" th:text="${n.message}">Notification message details...</div>
+                            </div>
+                            <a th:if="${!n.read}" th:href="@{/user/notifications/mark-read/{id}(id=${n.notificationId})}" class="btn btn-outline btn-sm">Mark Read</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Reservations Table -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;margin-bottom:20px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                        <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800">Upcoming Reservations</h3>
+                        <a th:href="@{/user/book}" class="btn btn-primary-tactical btn-sm">⚡ Reserve Slot</a>
+                    </div>
+
+                    <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                        <table class="tactical-table">
+                            <thead>
+                                <tr>
+                                    <th>Station Name</th>
+                                    <th>Bay Unit</th>
+                                    <th>Booking Date</th>
+                                    <th>Time Slot</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="b : ${upcoming}">
+                                    <td style="font-weight:700" th:text="${b.stationName}">NIET Smart EV</td>
+                                    <td style="font-family:var(--font-mono)" th:text="${b.chargerNumber}">DC-01</td>
+                                    <td style="font-family:var(--font-mono)" th:text="${b.bookingDate}">2026-11-28</td>
+                                    <td style="font-family:var(--font-mono)" th:text="${b.startTime} + ' - ' + ${b.endTime}">10:00 - 11:00</td>
+                                    <td><span class="badge-tag badge-green" th:text="${b.status}">CONFIRMED</span></td>
+                                    <td style="display:flex;gap:6px">
+                                        <a th:href="@{/user/session}" class="btn btn-primary-tactical btn-sm">Start Charging ⚡</a>
+                                        <form method="post" th:action="@{/user/bookings/cancel/{id}(id=${b.bookingId})}">
+                                            <button type="submit" class="btn btn-outline btn-sm">Cancel</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(upcoming)}">
+                                    <td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">
+                                        No upcoming charging slots booked. <a th:href="@{/user/book}" style="color:var(--green-dark);font-weight:700">Reserve a bay now →</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recent Sessions Table -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                        <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800">Recent Completed Sessions</h3>
+                        <a th:href="@{/user/history}" class="btn btn-outline btn-sm">Full History →</a>
+                    </div>
+
+                    <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                        <table class="tactical-table">
+                            <thead>
+                                <tr>
+                                    <th>Station</th>
+                                    <th>Bay</th>
+                                    <th>Energy (kWh)</th>
+                                    <th>Duration</th>
+                                    <th>Settled Cost</th>
+                                    <th>Status</th>
+                                    <th>Invoice</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="s : ${recentSessions}">
+                                    <td style="font-weight:700" th:text="${s.stationName}">GreenHub Central</td>
+                                    <td style="font-family:var(--font-mono)" th:text="${s.chargerNumber}">DC-01</td>
+                                    <td style="font-family:var(--font-mono)" th:text="${s.energyConsumed} + ' kWh'">25.4 kWh</td>
+                                    <td style="font-family:var(--font-mono)" th:text="${s.chargingDuration} + ' min'">35 min</td>
+                                    <td style="font-family:var(--font-mono);font-weight:700" th:text="'₹ ' + ${s.totalCost}">₹ 381.0</td>
+                                    <td><span class="badge-tag" th:text="${s.sessionStatus}">COMPLETED</span></td>
+                                    <td>
+                                        <a th:href="@{/user/invoice/{id}(id=${s.bookingId})}" class="btn btn-outline btn-sm">Tax Invoice</a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentSessions)}">
+                                    <td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px">
+                                        No previous charging sessions found.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

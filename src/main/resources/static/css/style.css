@@ -1,0 +1,1140 @@
+/* ===========================================================================
+   SMART EV CHARGING — TACTICAL NEO-BRUTALIST INTELLIGENCE DESIGN SYSTEM
+   Exact recreation of Aegis Air (aegis-air-peach.vercel.app)
+   and Darkspot AI (darkspot-ai.vercel.app)
+   
+   Fonts:
+     - Display / Headings: Unbounded, Syne
+     - Body / UI Controls: Plus Jakarta Sans, Space Grotesk
+     - Monospace / Telemetry: Space Mono
+   
+   Palette:
+     - Canvas Background: #f9f9f7 with 20px radial dot grid
+     - Pitch Black: #0d0d0d (all borders, key text, primary active states)
+     - Sunshine Yellow: #ffc700 / #fde047
+     - Creator Pink / Rose: #ff90e8 / #f43f5e
+     - Lime Glow: #70ff00 / #45e52f
+     - Lavender / Periwinkle: #c7d2fe
+     - Sky Cyan: #38bdf8
+     - Pure White Panels: #ffffff
+   =========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800;900&family=Unbounded:wght@500;600;700;800;900&display=swap');
+
+:root {
+    --bg-main: #f9f9f7;
+    --bg-surface-0: #f9f9f7;
+    --bg-surface-1: #ffffff;
+    --bg-surface-2: #f2f2ee;
+    
+    --pitch-black: #0d0d0d;
+    --border-color: #0d0d0d;
+    --border-dark: #0d0d0d;
+    --border-subtle: #e2e2dc;
+    
+    --text-primary: #0d0d0d;
+    --text-secondary: #57534e;
+    --text-muted: #8b8884;
+    
+    /* Exact Color Tokens from Aegis Air & Darkspot */
+    --sunshine-yellow: #ffc700;
+    --yellow-status: #ffc700;
+    --creator-pink: #ff90e8;
+    --rose-badge: #f43f5e;
+    --lime-glow: #70ff00;
+    --green-primary: #70ff00;
+    --green-dark: #173b29;
+    --lavender-pill: #c7d2fe;
+    --sky-cyan: #38bdf8;
+    --danger-red: #ef4444;
+
+    /* Hard Neo-Brutalist Drop Shadows */
+    --shadow-pop-xs: 1px 1px 0px #0d0d0d;
+    --shadow-pop-sm: 1.5px 1.5px 0px #0d0d0d;
+    --shadow-pop: 2.5px 2.5px 0px #0d0d0d;
+    --shadow-pop-md: 3.5px 3.5px 0px #0d0d0d;
+    --shadow-pop-lg: 5px 5px 0px #0d0d0d;
+    --shadow-pop-hero: 6px 6px 0px #0d0d0d;
+
+    /* Typography Hierarchy */
+    --font-display: 'Unbounded', sans-serif;
+    --font-heading: 'Syne', sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Space Mono', monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-pill: 9999px;
+}
+
+/* ==========================================================================
+   GLOBAL RESET & DOT GRID CANVAS
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg-main);
+    background-image: radial-gradient(rgba(13, 13, 13, 0.12) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+::selection {
+    background-color: var(--sunshine-yellow);
+    color: #000000;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    color: var(--pitch-black);
+}
+
+.font-display {
+    font-family: var(--font-display) !important;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+}
+
+code, pre, .font-mono {
+    font-family: var(--font-mono) !important;
+}
+
+.container {
+    width: min(1340px, 94%);
+    margin: 0 auto;
+}
+
+.container-wide {
+    width: min(1560px, 96%);
+    margin: 0 auto;
+}
+
+/* ==========================================================================
+   TOP MARQUEE TICKER (AEGIS AIR PINK RIBBON WITH GOLD STARS)
+   ========================================================================== */
+.top-ticker {
+    background-color: var(--creator-pink);
+    color: var(--pitch-black);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 0;
+    border-bottom: 2px solid var(--border-dark);
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    z-index: 50;
+    user-select: none;
+}
+
+.ticker-content {
+    display: inline-flex;
+    gap: 32px;
+    align-items: center;
+    width: max-content;
+    animation: 26s linear infinite marquee;
+}
+
+.top-ticker:hover .ticker-content {
+    animation-play-state: paused;
+}
+
+@keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+}
+
+.ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ticker-item .gold-star {
+    color: var(--sunshine-yellow);
+    font-size: 0.85rem;
+    filter: drop-shadow(1px 1px 0px rgba(0,0,0,0.5));
+}
+
+/* ==========================================================================
+   MAIN HEADER & CONTROLS (AEGIS AIR STYLE)
+   ========================================================================== */
+.main-header {
+    background-color: var(--bg-main);
+    border-bottom: 2px solid var(--border-dark);
+    padding: 12px 0;
+}
+
+.header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.brand-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.brand-title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--pitch-black);
+}
+
+.brand-pill-pink {
+    background-color: var(--creator-pink);
+    color: var(--pitch-black);
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 2px 8px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 800;
+    box-shadow: 1.5px 1.5px 0px var(--border-dark);
+}
+
+.brand-pill-yellow {
+    background-color: var(--sunshine-yellow);
+    color: var(--pitch-black);
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 2px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    box-shadow: 1.5px 1.5px 0px var(--border-dark);
+}
+
+.brand-desc {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+/* Header Right Telemetry Group */
+.header-status-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.clock-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 5px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 2px 2px 0px var(--border-dark);
+}
+
+.status-capsule-green {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 5px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 2px 2px 0px var(--border-dark);
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--lime-glow);
+    border: 1px solid var(--border-dark);
+    box-shadow: 0 0 6px rgba(112, 255, 0, 0.8);
+    display: inline-block;
+    animation: 2s infinite pulse;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+/* Simulation Controls Pill */
+.sim-controls-capsule {
+    display: inline-flex;
+    align-items: center;
+    background: var(--pitch-black);
+    color: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 3px 6px;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    box-shadow: 2px 2px 0px var(--border-dark);
+}
+
+.sim-running-pill {
+    background: #ffffff;
+    color: var(--pitch-black);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    font-size: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.sim-speed-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.sim-speed-btn.active {
+    background: #333333;
+    color: var(--sunshine-yellow);
+}
+
+/* User Identity Capsule */
+.user-identity-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #d8f3dc;
+    color: var(--pitch-black);
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    box-shadow: 2px 2px 0px var(--border-dark);
+}
+
+/* ==========================================================================
+   NAVIGATION CAPSULE BAR (ROUNDED TABS WITH HARD POP SHADOWS)
+   ========================================================================== */
+.nav-capsule-bar {
+    background-color: var(--bg-main);
+    border-bottom: 2px solid var(--border-dark);
+    padding: 10px 0;
+}
+
+.nav-capsules {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.capsule-group-left, .capsule-group-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nav-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    color: var(--pitch-black);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 2px 2px 0px var(--border-dark);
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+
+.nav-capsule:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--border-dark);
+}
+
+.nav-capsule:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--border-dark);
+}
+
+.nav-capsule.active {
+    background: var(--pitch-black);
+    color: #ffffff;
+    box-shadow: 2px 2px 0px var(--border-dark);
+}
+
+.nav-capsule.active:hover {
+    color: #ffffff;
+}
+
+.capsule-count {
+    background: var(--creator-pink);
+    color: var(--pitch-black);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-dark);
+}
+
+.nav-capsule.active .capsule-count {
+    background: var(--creator-pink);
+    color: var(--pitch-black);
+}
+
+/* ==========================================================================
+   NEO-BRUTALIST POP PHYSICS & CARDS
+   ========================================================================== */
+.pop-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 14px;
+    box-shadow: var(--shadow-pop);
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pop-card:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: var(--shadow-pop-md);
+}
+
+.pop-card-lg {
+    background: #ffffff;
+    border: 2px solid var(--border-dark);
+    border-radius: 18px;
+    box-shadow: var(--shadow-pop-lg);
+}
+
+/* ==========================================================================
+   BUTTON SYSTEM (NEO-BRUTALIST POP BUTTONS)
+   ========================================================================== */
+.btn-pop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-dark);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-pop);
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    text-transform: none;
+    line-height: 1.2;
+}
+
+.btn-pop:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-pop-md);
+}
+
+.btn-pop:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--border-dark);
+}
+
+.btn-pop.btn-sm {
+    padding: 5px 14px;
+    font-size: 0.75rem;
+    box-shadow: 2px 2px 0px var(--border-dark);
+}
+
+.btn-pop.btn-lg {
+    padding: 12px 28px;
+    font-size: 1rem;
+    box-shadow: var(--shadow-pop-lg);
+}
+
+/* Button Variants */
+.btn-yellow {
+    background-color: var(--sunshine-yellow);
+    color: var(--pitch-black);
+}
+
+.btn-pink {
+    background-color: var(--creator-pink);
+    color: var(--pitch-black);
+}
+
+.btn-lime {
+    background-color: var(--lime-glow);
+    color: var(--pitch-black);
+}
+
+.btn-black {
+    background-color: var(--pitch-black);
+    color: #ffffff;
+}
+.btn-black:hover {
+    color: #ffffff;
+}
+
+.btn-white {
+    background-color: #ffffff;
+    color: var(--pitch-black);
+}
+
+.btn-outline {
+    background-color: #ffffff;
+    color: var(--pitch-black);
+    border: 1.5px solid var(--border-dark);
+    box-shadow: 2px 2px 0px var(--border-dark);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-outline:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--border-dark);
+    background: var(--bg-surface-2);
+}
+
+.btn-primary-tactical {
+    background-color: var(--sunshine-yellow);
+    color: var(--pitch-black);
+    border: 1.5px solid var(--border-dark);
+    box-shadow: 2.5px 2.5px 0px var(--border-dark);
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    padding: 7px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.btn-primary-tactical:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3.5px 3.5px 0px var(--border-dark);
+    color: var(--pitch-black);
+}
+.btn-primary-tactical:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--border-dark);
+}
+
+/* ==========================================================================
+   BADGE & PILL SYSTEM (EXACT TO AEGIS AIR & DARKSPOT)
+   ========================================================================== */
+.badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-dark);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    box-shadow: 1px 1px 0px var(--border-dark);
+    background: #ffffff;
+    color: var(--pitch-black);
+    line-height: 1.2;
+}
+
+.badge-yellow {
+    background-color: var(--sunshine-yellow);
+    color: var(--pitch-black);
+}
+
+.badge-pink {
+    background-color: var(--creator-pink);
+    color: var(--pitch-black);
+}
+
+.badge-rose {
+    background-color: var(--rose-badge);
+    color: #ffffff;
+}
+
+.badge-lime, .badge-green {
+    background-color: var(--lime-glow);
+    color: var(--pitch-black);
+}
+
+.badge-lavender {
+    background-color: var(--lavender-pill);
+    color: var(--pitch-black);
+}
+
+.badge-cyan {
+    background-color: #bae6fd;
+    color: var(--pitch-black);
+}
+
+.badge-dark {
+    background-color: var(--pitch-black);
+    color: #ffffff;
+}
+
+.badge-outline {
+    background-color: #ffffff;
+    color: var(--pitch-black);
+}
+
+/* ==========================================================================
+   TACTICAL STAT CARDS (AEGIS AIR 01, 02, 03, 04 DESIGN)
+   ========================================================================== */
+.tactical-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1024px) {
+    .tactical-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 640px) {
+    .tactical-stat-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tactical-stat-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 140px;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tactical-stat-card:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: var(--shadow-pop-md);
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.stat-index {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: 2.1rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--pitch-black);
+    line-height: 1.05;
+    margin: 4px 0 8px 0;
+}
+
+.stat-subtext {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-top: 1px dashed var(--border-subtle);
+    padding-top: 6px;
+}
+
+.stat-subtext .stat-sub-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--border-dark);
+    font-size: 9px;
+    background: var(--bg-surface-2);
+}
+
+/* ==========================================================================
+   ATMOSPHERIC & GRID TELEMETRY BANNER (AEGIS AIR STYLE)
+   ========================================================================== */
+.telemetry-banner {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-pop);
+    margin-bottom: 24px;
+}
+
+.telemetry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.telemetry-boxes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .telemetry-boxes-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.telemetry-box {
+    background: var(--bg-surface-2);
+    border: 1.5px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: 1.5px 1.5px 0px var(--border-dark);
+}
+
+.telemetry-box-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 2px;
+}
+
+.telemetry-box-value {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--pitch-black);
+}
+
+.telemetry-alert-banner {
+    background: #ecfdf5;
+    border: 1.5px solid var(--border-dark);
+    border-radius: var(--radius-pill);
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: 1.5px 1.5px 0px var(--border-dark);
+}
+
+/* ==========================================================================
+   DARKSPOT CALLOUT BAND (SUNSHINE YELLOW BAND WITH FLOATING CARD)
+   ========================================================================== */
+.darkspot-callout-band {
+    background-color: var(--sunshine-yellow);
+    border-top: 2px solid var(--border-dark);
+    border-bottom: 2px solid var(--border-dark);
+    padding: 40px 0;
+    margin: 32px 0;
+}
+
+.darkspot-floating-card {
+    background: #ffffff;
+    border: 2px solid var(--border-dark);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: var(--shadow-pop-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+/* ==========================================================================
+   INTERACTIVE MAP LAYOUT & RADAR INVENTORY (AEGIS AIR SPLIT VIEW)
+   ========================================================================== */
+.map-layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 1100px) {
+    .map-layout-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.map-viewport-panel {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    flex-direction: column;
+}
+
+.map-controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.radar-inventory-panel {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 840px;
+    overflow-y: auto;
+}
+
+.target-inspector-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow-pop);
+}
+
+.inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.inspector-box {
+    background: var(--bg-surface-2);
+    border: 1.5px solid var(--border-dark);
+    border-radius: 8px;
+    padding: 8px 10px;
+    box-shadow: 1px 1px 0px var(--border-dark);
+}
+
+.inspector-box-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.inspector-box-val {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--pitch-black);
+}
+
+/* Radar Target List Item */
+.radar-target-row {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 1.5px 1.5px 0px var(--border-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.radar-target-row:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 2.5px 2.5px 0px var(--border-dark);
+    background: var(--bg-surface-2);
+}
+
+.radar-target-row.selected {
+    background: #fff1f2;
+    border-color: var(--rose-badge);
+}
+
+/* ==========================================================================
+   TACTICAL TABLES & FORMS
+   ========================================================================== */
+.tactical-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+}
+
+.tactical-table th {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--pitch-black);
+    background: var(--bg-surface-2);
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border-dark);
+    text-align: left;
+}
+
+.tactical-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+}
+
+.tactical-table tr:hover td {
+    background-color: var(--bg-surface-2);
+}
+
+.tactical-input {
+    background: #ffffff;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--pitch-black);
+    box-shadow: 1.5px 1.5px 0px var(--border-dark);
+    outline: none;
+    transition: all 0.15s ease;
+}
+
+.tactical-input:focus {
+    box-shadow: 2.5px 2.5px 0px var(--border-dark);
+    background: #fffbeb;
+}
+
+/* ==========================================================================
+   LEAFLET MAP CUSTOM STYLING (AEGIS AIR RETROFIT)
+   ========================================================================== */
+.leaflet-container {
+    font-family: var(--font-mono) !important;
+    background: #e6e9e2;
+    border: 1.5px solid var(--border-dark);
+    border-radius: 12px;
+}
+
+.leaflet-bar {
+    border: 1.5px solid var(--border-dark) !important;
+    box-shadow: 2px 2px 0px var(--border-dark) !important;
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+.leaflet-bar a {
+    background-color: #ffffff !important;
+    color: var(--pitch-black) !important;
+    border-bottom: 1px solid var(--border-dark) !important;
+    font-weight: 800 !important;
+}
+
+.leaflet-bar a:hover {
+    background-color: var(--sunshine-yellow) !important;
+}
+
+.leaflet-popup-content-wrapper {
+    background: #ffffff !important;
+    border: 1.5px solid var(--border-dark) !important;
+    border-radius: 12px !important;
+    box-shadow: 3.5px 3.5px 0px var(--border-dark) !important;
+    padding: 0 !important;
+}
+
+.leaflet-popup-content {
+    margin: 14px 16px !important;
+    line-height: 1.4 !important;
+}
+
+.leaflet-popup-tip {
+    background: #ffffff !important;
+    border: 1.5px solid var(--border-dark) !important;
+}
+
+/* Custom Marker Pins */
+.tactical-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: #ffffff;
+    border: 2px solid var(--border-dark);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0px var(--border-dark);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.tactical-pin.pin-available {
+    background: var(--lime-glow);
+}
+
+.tactical-pin.pin-busy {
+    background: var(--sunshine-yellow);
+}
+
+.tactical-pin.pin-occupied {
+    background: #f87171;
+}
+
+/* ==========================================================================
+   FOOTER (DARKSPOT & AEGIS CONVERGENCE)
+   ========================================================================== */
+.footer-tactical {
+    background: #ffffff;
+    border-top: 2px solid var(--border-dark);
+    padding: 40px 0 20px 0;
+    margin-top: auto;
+}
+
+.footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 32px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 900px) {
+    .footer-inner {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 600px) {
+    .footer-inner {
+        grid-template-columns: 1fr;
+    }
+}
+
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   ALERTS
+   ========================================================================== */
+.alert {
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-dark);
+    box-shadow: 2px 2px 0px var(--border-dark);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-bottom: 16px;
+}
+
+.alert-success {
+    background: #d8f3dc;
+    color: #1b4332;
+}
+
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}

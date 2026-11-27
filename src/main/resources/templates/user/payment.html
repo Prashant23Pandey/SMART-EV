@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Simulated Payment Settlement')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: ticker}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container" style="padding:30px 0 60px">
+    <div style="max-width:680px;margin:0 auto">
+        <div style="margin-bottom:20px;text-align:center">
+            <span class="badge-tag" style="background:var(--yellow-status)">POLYMORPHIC PAYMENT SIMULATION</span>
+            <h1 style="font-family:var(--font-heading);font-size:2rem;font-weight:800;letter-spacing:-0.03em;margin-top:6px">
+                Settle Charging Invoice
+            </h1>
+            <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">
+                Demonstrating Java polymorphism & abstraction across payment subclasses (UPI / Card / Wallet / Cash).
+            </p>
+        </div>
+
+        <!-- Simulation Notice -->
+        <div class="alert alert-success" style="background:#FEF7DE;color:#92400E;border-color:#F59E0B">
+            <strong>🛡️ DEMO NOTICE:</strong> This is a secure academic simulator. No real banking credentials or credit cards are requested or stored.
+        </div>
+
+        <!-- Cost Summary Card -->
+        <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-tactical)">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-color);padding-bottom:12px;margin-bottom:14px">
+                <div>
+                    <div style="font-weight:800;font-size:1.1rem" th:text="${booking.stationName}">NIET Smart EV Charging</div>
+                    <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">Booking ID: #<span th:text="${booking.bookingId}">1</span> • Charger: <span th:text="${booking.chargerNumber}">DC-01</span></div>
+                </div>
+                <div style="text-align:right">
+                    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">TOTAL DUE</div>
+                    <div style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;color:var(--green-dark)"
+                         th:text="'₹ ' + ${chargingSession != null ? chargingSession.totalCost : 0.0}">₹ 356.70</div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <form method="post" th:action="@{/user/payment/{id}(id=${booking.bookingId})}">
+                <div class="form-group">
+                    <label>SELECT PAYMENT METHOD (JAVA POLYMORPHISM)</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+                        <label style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px">
+                            <input type="radio" name="paymentMethod" value="UPI" checked style="accent-color:var(--green-dark)">
+                            <div>
+                                <div style="font-weight:700;font-size:0.9rem">⚡ UPI Transfer</div>
+                                <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">GPay, PhonePe, Paytm, BHIM</div>
+                            </div>
+                        </label>
+
+                        <label style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px">
+                            <input type="radio" name="paymentMethod" value="CARD" style="accent-color:var(--green-dark)">
+                            <div>
+                                <div style="font-weight:700;font-size:0.9rem">💳 Credit / Debit Card</div>
+                                <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">Visa, Mastercard, RuPay</div>
+                            </div>
+                        </label>
+
+                        <label style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px">
+                            <input type="radio" name="paymentMethod" value="WALLET" style="accent-color:var(--green-dark)">
+                            <div>
+                                <div style="font-weight:700;font-size:0.9rem">👛 Mobility Wallet</div>
+                                <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">Smart EV Prepaid Credits</div>
+                            </div>
+                        </label>
+
+                        <label style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px">
+                            <input type="radio" name="paymentMethod" value="CASH" style="accent-color:var(--green-dark)">
+                            <div>
+                                <div style="font-weight:700;font-size:0.9rem">💵 Cash at Station</div>
+                                <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">Attendant counter pay</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-tactical btn-lg btn-pill" style="width:100%;margin-top:14px">
+                    CONFIRM & SIMULATE PAYMENT ↗
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

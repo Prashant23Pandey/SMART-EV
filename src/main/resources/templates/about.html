@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Platform Architecture & Technical Specifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('about')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:32px 0 80px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="margin-bottom:28px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                <span class="badge-tag badge-dark">SYSTEM ARCHITECTURE</span>
+                <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">SPECIFICATION DOSSIER • OOP & GEOSPATIAL RUNTIME</span>
+            </div>
+            <h1 style="font-family:var(--font-heading);font-size:2.2rem;font-weight:800;letter-spacing:-0.03em">
+                SMART EV CHARGING ARCHITECTURE
+            </h1>
+            <p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-secondary);max-width:800px;margin-top:6px">
+                A high-performance Java enterprise application built with Spring Boot, Thymeleaf server-side rendering, and pure JDBC for transactional integrity.
+            </p>
+        </div>
+
+        <!-- 4 Pillars Section (Aegis Air Tactical Cards) -->
+        <div class="tactical-stat-grid" style="grid-template-columns:repeat(4, 1fr);margin-bottom:32px">
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">01</span>
+                    <span class="badge-tag badge-green">CORE</span>
+                </div>
+                <div class="stat-label">RUNTIME ENGINE</div>
+                <div class="stat-value" style="font-size:1.3rem">Java 17/21</div>
+                <div class="stat-subtext">Spring Boot 3.3.4 + Embedded Tomcat</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">02</span>
+                    <span class="badge-tag badge-yellow">PERSISTENCE</span>
+                </div>
+                <div class="stat-label">DATABASE LAYER</div>
+                <div class="stat-value" style="font-size:1.3rem">Pure JDBC</div>
+                <div class="stat-subtext">Zero-ORM overhead with atomic slot lock</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">03</span>
+                    <span class="badge-tag badge-dark">GEOSPATIAL</span>
+                </div>
+                <div class="stat-label">MAP ENGINE</div>
+                <div class="stat-value" style="font-size:1.3rem">Leaflet WGS84</div>
+                <div class="stat-subtext">OSM Standard + Tactical Gray Tiles</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">04</span>
+                    <span class="badge-tag badge-green">TAX INVOICE</span>
+                </div>
+                <div class="stat-label">PDF GENERATION</div>
+                <div class="stat-value" style="font-size:1.3rem">OpenPDF</div>
+                <div class="stat-subtext">Binary PDF streaming with QR verification</div>
+            </div>
+        </div>
+
+        <!-- Deep Dive Specs Grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px">
+            <!-- OOP Concepts Showcase -->
+            <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                    <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                        ☕ JAVA OOP IMPLEMENTATION PRINCIPLES
+                    </div>
+                    <span class="badge-tag badge-dark">PURE OOP</span>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:14px;font-family:var(--font-mono);font-size:0.8rem">
+                    <div style="padding:10px;background:var(--bg-secondary);border-radius:var(--radius-sm);border-left:3px solid var(--green-primary)">
+                        <strong style="color:var(--text-primary)">1. INHERITANCE:</strong>
+                        <div style="color:var(--text-secondary);margin-top:2px">
+                            <code>User</code> is the abstract base class extended by <code>Admin</code> (with administrative privileges) and <code>EVUser</code> (with linked vehicles and booking history). <code>Charger</code> is specialized into AC Fast and DC Rapid chargers.
+                        </div>
+                    </div>
+
+                    <div style="padding:10px;background:var(--bg-secondary);border-radius:var(--radius-sm);border-left:3px solid var(--yellow-status)">
+                        <strong style="color:var(--text-primary)">2. POLYMORPHISM:</strong>
+                        <div style="color:var(--text-secondary);margin-top:2px">
+                            The simulated payment subsystem executes polymorphic dispatch via <code>PaymentProcessor</code> interface with implementations for UPI, Credit/Debit Card, Digital Wallet, and Cash on bay.
+                        </div>
+                    </div>
+
+                    <div style="padding:10px;background:var(--bg-secondary);border-radius:var(--radius-sm);border-left:3px solid var(--green-dark)">
+                        <strong style="color:var(--text-primary)">3. ENCAPSULATION & DATA HIDING:</strong>
+                        <div style="color:var(--text-secondary);margin-top:2px">
+                            All domain models (<code>ChargingStation</code>, <code>Charger</code>, <code>Booking</code>, <code>Payment</code>) maintain private mutable fields with controlled getters/setters, validation invariants, and defensive copies.
+                        </div>
+                    </div>
+
+                    <div style="padding:10px;background:var(--bg-secondary);border-radius:var(--radius-sm);border-left:3px solid #111713">
+                        <strong style="color:var(--text-primary)">4. ABSTRACTION & INTERFACES:</strong>
+                        <div style="color:var(--text-secondary);margin-top:2px">
+                            Strict repository patterns isolate SQL dialect specifics from high-level business services (<code>StationService</code>, <code>RecommendationService</code>, <code>EnergyManagementService</code>).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layered Architecture & Database -->
+            <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                    <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                        🧱 LAYERED ENTERPRISE ARCHITECTURE
+                    </div>
+                    <span class="badge-tag badge-green">MVC PATTERN</span>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:12px;font-family:var(--font-mono);font-size:0.8rem">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                        <strong>PRESENTATION LAYER</strong>
+                        <span style="color:var(--text-secondary)">Thymeleaf 3 + Semantic CSS3 Design System</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                        <strong>CONTROLLER LAYER</strong>
+                        <span style="color:var(--text-secondary)">Spring MVC (Public, User, Booking, Admin)</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                        <strong>SERVICE & ALGORITHMIC LAYER</strong>
+                        <span style="color:var(--text-secondary)">Recommendation, Haversine Math, Energy Analysis</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                        <strong>DATA ACCESS LAYER</strong>
+                        <span style="color:var(--text-secondary)">Raw JDBC with PreparedStatement & Connection Pooling</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                        <strong>DATABASE ENGINES</strong>
+                        <span style="color:var(--text-secondary)">H2 (File/In-Memory) + MySQL Dual Schema Compatibility</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px;padding:12px;background:var(--bg-main);border-radius:var(--radius-sm);border:1px solid var(--border-dark)">
+                    <div style="font-weight:700;margin-bottom:4px">🌱 ENVIRONMENTAL IMPACT FORMULA:</div>
+                    <div style="color:var(--text-secondary);font-size:0.75rem">
+                        Saved CO2 (kg) = Total kWh dispensed × 0.82 kg/kWh (Central Electricity Authority grid displacement factor vs ICE average of 145g/km).
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reference Stations Roster -->
+        <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                    PRESERVED REFERENCE STATIONS & GPS COORDINATES
+                </div>
+                <span class="badge-tag badge-dark">NCR HIGH-DENSITY NODES</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:16px;font-family:var(--font-mono);font-size:0.8rem">
+                <div style="padding:14px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                    <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem">NIET Smart EV Charging Station</div>
+                    <div style="color:var(--text-secondary);margin-top:2px">Noida Knowledge Park II</div>
+                    <div style="margin-top:8px;font-size:0.75rem">GPS: <code>28.4616° N, 77.4975° E</code></div>
+                    <div style="margin-top:4px;font-size:0.75rem">Connectors: <code>CCS2, Type-2, CHAdeMO (150 kW)</code></div>
+                </div>
+
+                <div style="padding:14px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                    <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem">GreenHub Central</div>
+                    <div style="color:var(--text-secondary);margin-top:2px">Connaught Place, New Delhi</div>
+                    <div style="margin-top:8px;font-size:0.75rem">GPS: <code>28.6304° N, 77.2177° E</code></div>
+                    <div style="margin-top:4px;font-size:0.75rem">Connectors: <code>CCS2, DC Fast 60kW, Type-2</code></div>
+                </div>
+
+                <div style="padding:14px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm)">
+                    <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem">VoltWay Express</div>
+                    <div style="color:var(--text-secondary);margin-top:2px">Cyber Hub, DLF Phase 2, Gurugram</div>
+                    <div style="margin-top:8px;font-size:0.75rem">GPS: <code>28.4950° N, 77.0895° E</code></div>
+                    <div style="margin-top:4px;font-size:0.75rem">Connectors: <code>Ultra-Fast 240 kW CCS2</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

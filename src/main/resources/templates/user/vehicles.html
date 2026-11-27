@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vehicle Profiles & Range Estimator')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: ticker}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: navbar('vehicles')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container-wide" style="padding:20px 0 50px">
+    <div style="display:grid;grid-template-columns:260px 1fr;gap:20px" class="dash-inner-layout">
+        <div th:replace="~{fragments/user-sidebar :: sidebar('vehicles')}"></div>
+
+        <div>
+            <div style="margin-bottom:20px">
+                <span class="badge-tag badge-green">EV FLEET PROFILE</span>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.03em;margin-top:4px">
+                    Registered Electric Vehicles & Range Estimator
+                </h1>
+                <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">
+                    Manage vehicle battery parameters, connector standards, and calculate real-world operational driving radius.
+                </p>
+            </div>
+
+            <!-- ===================== INTERACTIVE RANGE ESTIMATOR WIDGET ===================== -->
+            <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;margin-bottom:24px;box-shadow:var(--shadow-tactical)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                    <div>
+                        <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800">
+                            ⚡ Real-Time Driving Range Estimator
+                        </h3>
+                        <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            Deterministic range calculation based on state-of-charge (SoC) and efficiency
+                        </p>
+                    </div>
+                    <span class="badge-tag badge-green">DYNAMIC CALCULATOR</span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 240px;gap:20px;align-items:center" class="range-calc-split">
+                    <div>
+                        <!-- Battery Percentage Slider -->
+                        <div style="margin-bottom:16px">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                                <label style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-secondary)">
+                                    BATTERY STATE OF CHARGE (SoC):
+                                </label>
+                                <span id="rangeBatteryVal" style="font-family:var(--font-mono);font-size:1.1rem;font-weight:800;color:var(--green-dark)">75%</span>
+                            </div>
+                            <input type="range" id="rangeBatterySlider" min="5" max="100" value="75" style="width:100%;accent-color:var(--green-dark);cursor:pointer">
+                        </div>
+
+                        <!-- Capacity & Consumption Inputs -->
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px">
+                            <div class="form-group" style="margin-bottom:0">
+                                <label>PACK CAPACITY (kWh)</label>
+                                <input type="number" id="rangeCapacityInput" class="form-control" th:value="${primaryVehicle != null ? primaryVehicle.batteryCapacity : 40.5}" step="0.5">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0">
+                                <label>CONSUMPTION (kWh/100km)</label>
+                                <input type="number" id="rangeConsumptionInput" class="form-control" th:value="${primaryVehicle != null ? primaryVehicle.avgConsumption : 15.0}" step="0.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculated Range Output Box -->
+                    <div style="background:var(--bg-main);border:1px solid var(--border-dark);border-radius:var(--radius-sm);padding:20px;text-align:center">
+                        <div style="font-family:var(--font-mono);font-size:0.7rem;text-transform:uppercase;color:var(--text-secondary);font-weight:700">
+                            AVAILABLE DRIVING RADIUS
+                        </div>
+                        <div id="calculatedRangeKm" style="font-family:var(--font-heading);font-size:2.4rem;font-weight:800;color:var(--text-primary);margin:6px 0">
+                            203 km
+                        </div>
+                        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--green-dark);font-weight:700">
+                            HIGHWAY SAFE CORRIDOR
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== REGISTERED VEHICLES LIST ===================== -->
+            <div style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:22px;margin-bottom:24px;box-shadow:var(--shadow-tactical)">
+                <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;margin-bottom:14px">
+                    Registered Vehicle Profiles (<span th:text="${#lists.size(vehicles)}">0</span>)
+                </h3>
+
+                <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                    <table class="tactical-table">
+                        <thead>
+                            <tr>
+                                <th>Registration</th>
+                                <th>Model Name</th>
+                                <th>Vehicle Type</th>
+                                <th>Battery Pack</th>
+                                <th>Connector</th>
+                                <th>Est. Range</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="v : ${vehicles}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="${v.vehicleNumber}">TS09EV1234</td>
+                                <td style="font-weight:700" th:text="${v.vehicleModel}">Tata Nexon EV</td>
+                                <td th:text="${v.vehicleType}">Car</td>
+                                <td style="font-family:var(--font-mono)" th:text="${v.batteryCapacity} + ' kWh'">40.5 kWh</td>
+                                <td><span class="badge-tag badge-outline" th:text="${v.connectorType}">CCS-2</span></td>
+                                <td style="font-family:var(--font-mono);font-weight:700;color:var(--green-dark)" th:text="${v.estimatedRangeKm} + ' km'">202.5 km</td>
+                                <td>
+                                    <form method="post" th:action="@{/user/vehicles/delete/{id}(id=${v.vehicleId})}">
+                                        <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Remove vehicle profile?')">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(vehicles)}">
+                                <td colspan="7" style="text-align:center;color:var(--text-muted);padding:20px">
+                                    No vehicles registered yet. Add your electric vehicle below to enable automated range calculations.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===================== ADD NEW VEHICLE FORM ===================== -->
+            <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;box-shadow:var(--shadow-tactical)">
+                <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;margin-bottom:14px">
+                    Register New Electric Vehicle
+                </h3>
+
+                <form method="post" th:action="@{/user/vehicles/add}">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-bottom:14px">
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>VEHICLE REGISTRATION NUMBER *</label>
+                            <input type="text" name="vehicleNumber" class="form-control" placeholder="e.g. DL01EV9988" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>MANUFACTURER & MODEL *</label>
+                            <input type="text" name="vehicleModel" class="form-control" placeholder="e.g. MG ZS EV / Ola S1" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>VEHICLE CLASSIFICATION</label>
+                            <select name="vehicleType" class="form-control" style="font-family:var(--font-mono)">
+                                <option value="Car">Electric 4-Wheeler (Car / SUV)</option>
+                                <option value="Bike">Electric 2-Wheeler (Scooter / Bike)</option>
+                                <option value="Commercial">Commercial Light Vehicle</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>BATTERY CAPACITY (kWh) *</label>
+                            <input type="number" name="batteryCapacity" step="0.1" min="1" class="form-control" placeholder="e.g. 40.5" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>CONNECTOR COMPATIBILITY</label>
+                            <select name="connectorType" class="form-control" style="font-family:var(--font-mono)">
+                                <option value="CCS-2">CCS-2 (Combined Charging System 2)</option>
+                                <option value="Type 2">Type 2 (IEC 62196 AC)</option>
+                                <option value="CHAdeMO">CHAdeMO (DC Quick)</option>
+                                <option value="GB/T">GB/T Standard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-tactical btn-pill">
+                        + Register Vehicle Profile 🚗
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        window.initRangeEstimator();
+    });
+</script>
+
+</body>
+</html>

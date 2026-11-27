@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Charger Health & Bay Monitoring | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('chargers-m')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">HARDWARE INVENTORY</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">DISPENSER HEALTH & POWER RATINGS</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    CHARGER HEALTH MONITORING
+                </h1>
+            </div>
+            <div style="display:flex;gap:8px">
+                <span class="clock-capsule" style="font-size:0.75rem">
+                    <span class="pulse-dot"></span>
+                    ACTIVE REPOSITORIES
+                </span>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('chargers')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <!-- Add Charger Panel -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            PROVISION NEW CHARGER BAY
+                        </div>
+                        <span class="badge-tag badge-green">HARDWARE ONBOARDING</span>
+                    </div>
+
+                    <form method="post" th:action="@{/admin/chargers/add}" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:16px">
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">HOST STATION</label>
+                            <select name="stationId" required class="tactical-input" style="width:100%">
+                                <option th:each="s : ${stations}" th:value="${s.stationId}" th:text="${s.stationName}">Station</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">BAY IDENTIFIER (e.g. DC-04)</label>
+                            <input type="text" name="chargerNumber" required placeholder="DC-04" class="tactical-input" style="width:100%">
+                        </div>
+
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">CHARGER ARCHITECTURE</label>
+                            <select name="chargerType" class="tactical-input" style="width:100%">
+                                <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label()}">AC</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">INITIAL STATUS</label>
+                            <select name="status" class="tactical-input" style="width:100%">
+                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}">AVAILABLE</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">POWER OUTPUT (kW)</label>
+                            <input type="number" name="powerRating" step="0.1" min="0.1" required placeholder="60.0" class="tactical-input" style="width:100%">
+                        </div>
+
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">UNIT TARIFF (₹/kWh)</label>
+                            <input type="number" name="pricePerKwh" step="0.5" min="0" required placeholder="14.5" class="tactical-input" style="width:100%">
+                        </div>
+
+                        <div style="grid-column:1 / -1;margin-top:6px">
+                            <button class="btn btn-primary-tactical" type="submit">
+                                🔌 DEPLOY CHARGER BAY INTO REGISTRY
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Charger Registry Table -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            ALL CHARGER UNITS (<span th:text="${#lists.size(chargers)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            INSPECT & OVERRIDE BAY STATUS
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>STATION ID</th>
+                                <th>BAY NUMBER</th>
+                                <th>TYPE</th>
+                                <th>POWER</th>
+                                <th>TARIFF</th>
+                                <th>LIVE STATUS</th>
+                                <th>STATUS OVERRIDE & ACTIONS</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${chargers}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="'#' + ${c.chargerId}">#1</td>
+                                <td style="font-family:var(--font-mono)" th:text="'ST-' + ${c.stationId}">ST-1</td>
+                                <td>
+                                    <span class="badge-tag badge-dark" th:text="${c.chargerNumber}">AC-01</span>
+                                </td>
+                                <td>
+                                    <span class="badge-tag badge-outline" th:text="${c.chargerType.label()}">AC Fast</span>
+                                </td>
+                                <td style="font-family:var(--font-mono);font-weight:700">
+                                    <span th:text="${c.powerRating}">22.0</span> kW
+                                </td>
+                                <td style="font-family:var(--font-mono);font-weight:700">
+                                    ₹ <span th:text="${c.pricePerKwh}">12.0</span>/kWh
+                                </td>
+                                <td>
+                                    <span th:if="${c.status.name() == 'AVAILABLE'}" class="badge-tag badge-green">AVAILABLE</span>
+                                    <span th:if="${c.status.name() == 'OCCUPIED'}" class="badge-tag badge-yellow">OCCUPIED</span>
+                                    <span th:if="${c.status.name() == 'MAINTENANCE'}" class="badge-tag badge-dark">MAINTENANCE</span>
+                                    <span th:if="${c.status.name() == 'FAULT_REPORTED'}" class="badge-tag" style="background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4">FAULT</span>
+                                    <span th:if="${c.status.name() == 'OFFLINE'}" class="badge-tag" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5">OFFLINE</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                                        <!-- Inline Status Switcher -->
+                                        <form method="post" th:action="@{/admin/chargers/status/{id}(id=${c.chargerId})}" style="display:inline">
+                                            <select name="status" onchange="this.form.submit()" class="tactical-input" style="padding:4px 6px;font-size:0.75rem">
+                                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}"
+                                                        th:selected="${s == c.status}">AVAILABLE</option>
+                                            </select>
+                                        </form>
+
+                                        <!-- Delete Charger -->
+                                        <form method="post" th:action="@{/admin/chargers/delete/{id}(id=${c.chargerId})}"
+                                              onsubmit="return confirm('Permanently remove this charger bay?')">
+                                            <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 8px;font-family:var(--font-mono);font-size:0.75rem;cursor:pointer" type="submit">
+                                                ✕
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

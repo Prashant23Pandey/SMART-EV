@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Energy Telemetry & Load Analytics | Smart EV Admin')}"></head>
+
+<body>
+    <nav th:replace="~{fragments/layout :: navbar('energy')}"></nav>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <main style="padding:24px 0 60px">
+        <div class="container-wide">
+            <!-- Tactical Header Row -->
+            <div
+                style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                        <span class="badge-tag badge-green">GRID TELEMETRY</span>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">ENERGY
+                            CONSUMPTION & LOAD PROFILES</span>
+                    </div>
+                    <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                        ENERGY LOAD MONITORING
+                    </h1>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+                <aside th:replace="~{fragments/admin-sidebar :: sidebar('energy')}"></aside>
+
+                <div style="display:flex;flex-direction:column;gap:20px">
+                    <!-- Tactical Stat Cards (Aegis 01-03) -->
+                    <div class="tactical-stat-grid" style="grid-template-columns:repeat(3, 1fr)">
+                        <div class="tactical-stat-card">
+                            <div class="stat-header">
+                                <span class="stat-index">01</span>
+                                <span class="badge-tag badge-green">TODAY</span>
+                            </div>
+                            <div class="stat-label">DISPENSED TODAY</div>
+                            <div class="stat-value" th:text="${today} + ' kWh'">0 kWh</div>
+                            <div class="stat-subtext">Active daily grid draw</div>
+                        </div>
+
+                        <div class="tactical-stat-card">
+                            <div class="stat-header">
+                                <span class="stat-index">02</span>
+                                <span class="badge-tag badge-yellow">7 DAYS</span>
+                            </div>
+                            <div class="stat-label">THIS WEEK'S ENERGY</div>
+                            <div class="stat-value" th:text="${week} + ' kWh'">0 kWh</div>
+                            <div class="stat-subtext">Aggregated weekly load</div>
+                        </div>
+
+                        <div class="tactical-stat-card">
+                            <div class="stat-header">
+                                <span class="stat-index">03</span>
+                                <span class="badge-tag badge-dark">30 DAYS</span>
+                            </div>
+                            <div class="stat-label">THIS MONTH'S TOTAL</div>
+                            <div class="stat-value" th:text="${month} + ' kWh'">0 kWh</div>
+                            <div class="stat-subtext">Monthly transformer billing cycle</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithmic Smart Insights Card -->
+                    <div
+                        style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border-color);padding-bottom:8px">
+                            <div style="font-family:var(--font-heading);font-size:1rem;font-weight:700">
+                                💡 ALGORITHMIC ENERGY INSIGHTS & LOAD BALANCING
+                            </div>
+                            <span class="badge-tag badge-green">ANALYTICS ENGINE</span>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <div th:each="i : ${insights}"
+                                style="font-family:var(--font-mono);font-size:0.8rem;background:var(--bg-secondary);padding:10px 14px;border-radius:var(--radius-sm);border-left:3px solid var(--green-primary)"
+                                th:text="${i}">
+                                Insight
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Energy Charts (Charger & Peak Hours) -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                        <div
+                            style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:8px">
+                                <div style="font-family:var(--font-heading);font-size:0.95rem;font-weight:700">
+                                    ENERGY BY CHARGER (kWh)
+                                </div>
+                            </div>
+                            <div style="height:220px">
+                                <canvas id="chargerChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div
+                            style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:8px">
+                                <div style="font-family:var(--font-heading);font-size:0.95rem;font-weight:700">
+                                    PEAK USAGE BY HOUR
+                                </div>
+                            </div>
+                            <div style="height:220px">
+                                <canvas id="peakChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Station Aggregation Table -->
+                    <div
+                        style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                            <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                                STATION ENERGY CONSUMPTION BREAKDOWN
+                            </div>
+                        </div>
+
+                        <div style="overflow-x:auto">
+                            <table class="tactical-table">
+                                <thead>
+                                    <tr>
+                                        <th>STATION</th>
+                                        <th>SESSIONS RECORDED</th>
+                                        <th>TOTAL ENERGY DISPENSED</th>
+                                        <th>AGGREGATED REVENUE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="r : ${byStation}">
+                                        <td style="font-weight:700" th:text="${r.label}">Station</td>
+                                        <td style="font-family:var(--font-mono)" th:text="${r.sessionCount}">0</td>
+                                        <td style="font-family:var(--font-mono);font-weight:700;color:var(--green-dark)"
+                                            th:text="${r.energyKwh} + ' kWh'">0 kWh</td>
+                                        <td style="font-family:var(--font-mono);font-weight:700">₹ <span
+                                                th:text="${r.revenue}">0</span></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(byStation)}">
+                                        <td colspan="4"
+                                            style="text-align:center;padding:20px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                            No station consumption recorded yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <script th:replace="~{fragments/layout :: scripts}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        const chLabels = /*[[${byCharger.![label]}]]*/[];
+        const chData = /*[[${byCharger.![energyKwh]}]]*/[];
+        const pkLabels = /*[[${byHour.![label]}]]*/[];
+        const pkData = /*[[${byHour.![energyKwh]}]]*/[];
+
+        const gridColor = '#E6E9E2';
+        const tickColor = '#59635D';
+
+        new Chart(document.getElementById('chargerChart'), {
+            type: 'bar',
+            data: {
+                labels: chLabels,
+                datasets: [{
+                    data: chData,
+                    backgroundColor: '#173B29',
+                    borderColor: '#45E52F',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: tickColor, font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: gridColor } },
+                    y: { ticks: { color: tickColor, font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: gridColor } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('peakChart'), {
+            type: 'line',
+            data: {
+                labels: pkLabels.map(h => h + ':00'),
+                datasets: [{
+                    data: pkData,
+                    borderColor: '#173B29',
+                    backgroundColor: 'rgba(69,229,47,0.2)',
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#45E52F',
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: tickColor, font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: gridColor } },
+                    y: { ticks: { color: tickColor, font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: gridColor } }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

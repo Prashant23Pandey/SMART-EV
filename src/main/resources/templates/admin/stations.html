@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Station Grid Management | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('stations-m')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-green">GEOSPATIAL GRID</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">NODE REPOSITORIES & CORRIDOR ROUTING</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    STATION GRID DIRECTORY
+                </h1>
+            </div>
+            <div style="display:flex;gap:8px">
+                <a th:href="@{/map}" class="btn btn-outline btn-sm">
+                    🗺️ OPEN LIVE MAP
+                </a>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('stations')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <!-- Add Station Panel -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            REGISTER NEW CHARGING STATION
+                        </div>
+                        <span class="badge-tag badge-dark">NODE PROVISIONING</span>
+                    </div>
+
+                    <form method="post" th:action="@{/admin/stations/add}" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:16px">
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">STATION NAME</label>
+                            <input type="text" name="stationName" required placeholder="NIET Smart EV Charging Station" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">LOCATION / REGION</label>
+                            <input type="text" name="location" required placeholder="Noida" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">ADDRESS (LINE)</label>
+                            <input type="text" name="address" placeholder="Plot 19, Knowledge Park II" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">CONTACT NUMBER</label>
+                            <input type="text" name="contactNumber" placeholder="+91 120 4567890" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">OPERATIONAL STATUS</label>
+                            <select name="status" class="tactical-input" style="width:100%">
+                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}">AVAILABLE</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">OPERATING HOURS (OPEN - CLOSE)</label>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                                <input type="time" name="openingTime" value="06:00" class="tactical-input">
+                                <input type="time" name="closingTime" value="23:00" class="tactical-input">
+                            </div>
+                        </div>
+
+                        <div style="grid-column:1 / -1;margin-top:6px">
+                            <button class="btn btn-primary-tactical" type="submit">
+                                🏢 COMMENCE STATION REGISTRATION
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Existing Stations List -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            DEPLOYED STATION NODES (<span th:text="${#lists.size(stations)}">0</span>)
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            TRANSACTIONAL EDITING & GPS COORD
+                        </span>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:16px">
+                        <div th:each="st : ${stations}" style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:18px">
+                            <form method="post" th:action="@{/admin/stations/update/{id}(id=${st.stationId})}" style="display:grid;grid-template-columns:repeat(4, 1fr);gap:12px">
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">NAME</label>
+                                    <input type="text" name="stationName" th:value="${st.stationName}" required class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">LOCATION</label>
+                                    <input type="text" name="location" th:value="${st.location}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">ADDRESS</label>
+                                    <input type="text" name="address" th:value="${st.address}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">CONTACT</label>
+                                    <input type="text" name="contactNumber" th:value="${st.contactNumber}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">STATUS</label>
+                                    <select name="status" class="tactical-input" style="width:100%">
+                                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}"
+                                                th:selected="${s == st.status}">AVAILABLE</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">OPENS</label>
+                                    <input type="time" name="openingTime" th:value="${st.openingTime}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">CLOSES</label>
+                                    <input type="time" name="closingTime" th:value="${st.closingTime}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div style="display:flex;align-items:flex-end;gap:6px">
+                                    <button class="btn btn-primary-tactical btn-sm" type="submit" style="flex:1">💾 SAVE</button>
+                                </div>
+                            </form>
+
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-color);font-family:var(--font-mono);font-size:0.75rem">
+                                <div>
+                                    <span class="badge-tag badge-dark" th:text="${st.totalChargers} + ' CHARGERS'">4 CHARGERS</span>
+                                    <span class="badge-tag badge-green" th:text="${st.availableChargers} + ' FREE'">3 FREE</span>
+                                    <span style="color:var(--text-secondary);margin-left:8px" th:text="'UTILIZATION: ' + ${st.utilization} + '%'">UTILIZATION: 25%</span>
+                                    <span style="color:var(--text-secondary);margin-left:8px">GPS: <code th:text="${st.latitude} + ', ' + ${st.longitude}">28.4616, 77.4975</code></span>
+                                </div>
+                                <form method="post" th:action="@{/admin/stations/delete/{id}(id=${st.stationId})}"
+                                      onsubmit="return confirm('Permanently remove this station and all attached chargers?')">
+                                    <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 8px;cursor:pointer" type="submit">
+                                        ✕ DELETE STATION
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

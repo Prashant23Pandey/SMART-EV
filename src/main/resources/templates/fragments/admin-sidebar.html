@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Tactical Admin Panel Sidebar -->
+<aside th:fragment="sidebar(active)" class="pop-card" style="padding:18px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:800;text-transform:uppercase;color:var(--text-secondary);margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px dashed var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+        <span>OPERATIONS COMMAND</span>
+        <span class="badge-tag badge-pink" style="font-size:0.6rem;padding:1px 6px">ROOT</span>
+    </div>
+    <a th:href="@{/admin/dashboard}" class="nav-capsule" th:classappend="${active=='dashboard'}?'active'" style="justify-content:flex-start">
+        <span>📊 Operations Center</span>
+    </a>
+    <a th:href="@{/admin/stations}" class="nav-capsule" th:classappend="${active=='stations'}?'active'" style="justify-content:flex-start">
+        <span>🏢 Station Grid</span>
+    </a>
+    <a th:href="@{/admin/chargers}" class="nav-capsule" th:classappend="${active=='chargers'}?'active'" style="justify-content:flex-start">
+        <span>🔌 Charger Health</span>
+    </a>
+    <a th:href="@{/admin/slots}" class="nav-capsule" th:classappend="${active=='slots'}?'active'" style="justify-content:flex-start">
+        <span>🗓 Slot Schedules</span>
+    </a>
+    <a th:href="@{/admin/bookings}" class="nav-capsule" th:classappend="${active=='bookings'}?'active'" style="justify-content:flex-start">
+        <span>🎫 Active Bookings</span>
+    </a>
+    <a th:href="@{/admin/sessions}" class="nav-capsule" th:classappend="${active=='sessions'}?'active'" style="justify-content:flex-start">
+        <span>⚡ Live Sessions</span>
+    </a>
+    <a th:href="@{/admin/energy}" class="nav-capsule" th:classappend="${active=='energy'}?'active'" style="justify-content:flex-start">
+        <span>🔋 Energy Telemetry</span>
+    </a>
+    <a th:href="@{/admin/reports}" class="nav-capsule" th:classappend="${active=='reports'}?'active'" style="justify-content:flex-start">
+        <span>📑 Revenue & CSV Export</span>
+    </a>
+    <a th:href="@{/admin/reviews}" class="nav-capsule" th:classappend="${active=='reviews'}?'active'" style="justify-content:flex-start">
+        <span>⭐ Review Moderation</span>
+    </a>
+    <a th:href="@{/admin/audit-logs}" class="nav-capsule" th:classappend="${active=='audit'}?'active'" style="justify-content:flex-start">
+        <span>🛡️ System Audit Logs</span>
+    </a>
+    <a th:href="@{/admin/users}" class="nav-capsule" th:classappend="${active=='users'}?'active'" style="justify-content:flex-start">
+        <span>👥 Driver Directory</span>
+    </a>
+</aside>
+</body>
+</html>

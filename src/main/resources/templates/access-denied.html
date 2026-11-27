@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<section>
+    <div class="container">
+        <div class="card form-card text-center">
+            <div style="font-size:3rem">🔒</div>
+            <h2 style="color:var(--white);margin:10px 0">Access Denied</h2>
+            <p style="color:var(--muted);margin-bottom:20px">You do not have permission to view this page.
+                Admin pages are restricted to station operators.</p>
+            <a th:href="@{/}" class="btn btn-green">Back to Home</a>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

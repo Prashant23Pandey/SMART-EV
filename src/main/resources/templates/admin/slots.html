@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Slot Schedule Matrix | Smart EV Admin')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('slots')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">ATOMIC CALENDAR</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">HOURLY SLOT INVENTORY & RESERVATION INTEGRITY</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    SLOT SCHEDULE MATRIX
+                </h1>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/admin-sidebar :: sidebar('slots')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:20px">
+                <!-- Filter Form Card -->
+                <form class="tactical-filter-bar" method="get" th:action="@{/admin/slots}" id="slotForm" style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:16px">
+                    <div>
+                        <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">SELECT STATION</label>
+                        <select name="stationId" onchange="document.getElementById('slotForm').submit()" class="tactical-input" style="width:100%">
+                            <option value="">— Choose Station Node —</option>
+                            <option th:each="s : ${stations}" th:value="${s.stationId}" th:text="${s.stationName}"
+                                    th:selected="${stationId != null && stationId == s.stationId}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">DATE INSPECTION</label>
+                        <input type="date" name="date" th:value="${selectedDate}" onchange="document.getElementById('slotForm').submit()" class="tactical-input" style="width:100%">
+                    </div>
+
+                    <div th:if="${chargers != null}">
+                        <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">SPECIFIC CHARGER BAY</label>
+                        <select name="chargerId" onchange="document.getElementById('slotForm').submit()" class="tactical-input" style="width:100%">
+                            <option value="">— Select Charger Bay —</option>
+                            <option th:each="c : ${chargers}" th:value="${c.chargerId}"
+                                    th:text="${c.chargerNumber} + ' (' + ${c.chargerType.label()} + ')'"
+                                    th:selected="${chargerId != null && chargerId == c.chargerId}"></option>
+                        </select>
+                    </div>
+                </form>
+
+                <!-- Slots Visualization Matrix -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)" th:if="${slots != null}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
+                            HOURLY DISPENSING SLOTS FOR <span th:text="${selectedDate}">2026-11-28</span>
+                        </div>
+                        <span class="badge-tag badge-green">ATOMIC LOCK ACTIVE</span>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:10px">
+                        <div th:each="slot : ${slots}"
+                             th:style="${slot.booked} ? 'background:#fee2e2;border:1px solid #fca5a5;padding:12px;border-radius:var(--radius-sm);text-align:center' : 'background:var(--bg-secondary);border:1px solid var(--border-color);padding:12px;border-radius:var(--radius-sm);text-align:center'">
+                            <div style="font-family:var(--font-mono);font-weight:700;font-size:0.85rem;margin-bottom:4px" th:text="${slot.startTime} + ' - ' + ${slot.endTime}">
+                                10:00 - 11:00
+                            </div>
+                            <div>
+                                <span th:if="${slot.booked}" class="badge-tag" style="background:#fde8e8;color:#9b1c1c;border:1px solid #f8b4b4">BOOKED</span>
+                                <span th:unless="${slot.booked}" class="badge-tag badge-green">FREE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p th:if="${#lists.isEmpty(slots)}" style="color:var(--text-secondary);font-family:var(--font-mono);text-align:center;padding:24px">
+                        No operational slots generated. Check station opening and closing hours.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

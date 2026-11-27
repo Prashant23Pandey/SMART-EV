@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Charging History | Smart EV Charging')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main style="padding:24px 0 60px">
+    <div class="container-wide">
+        <!-- Tactical Header Row -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-dark">SESSION ARCHIVE</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">DISPENSED ENERGY TELEMETRY & TARIFF LOGS</span>
+                </div>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
+                    CHARGING SESSION LOGS
+                </h1>
+            </div>
+            <div style="display:flex;gap:8px">
+                <a th:href="@{/user/book}" class="btn btn-primary-tactical">
+                    ⚡ NEW CHARGE SESSION
+                </a>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:20px">
+            <aside th:replace="~{fragments/user-sidebar :: sidebar('history')}"></aside>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <!-- Tactical Summary Metric Cards (Aegis Air Style) -->
+                <div class="tactical-stat-grid" style="grid-template-columns:repeat(4, 1fr)">
+                    <div class="tactical-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-index">01</span>
+                            <span class="badge-tag badge-green">ENERGY</span>
+                        </div>
+                        <div class="stat-label">TOTAL DELIVERED ENERGY</div>
+                        <div class="stat-value" th:text="${totalEnergy} + ' kWh'">0.0 kWh</div>
+                        <div class="stat-subtext">Cumulative grid consumption</div>
+                    </div>
+
+                    <div class="tactical-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-index">02</span>
+                            <span class="badge-tag badge-yellow">EXPENSES</span>
+                        </div>
+                        <div class="stat-label">TOTAL CHARGING EXPENDITURE</div>
+                        <div class="stat-value" th:text="'₹ ' + ${totalCost}">₹ 0.00</div>
+                        <div class="stat-subtext">Aggregated GST-compliant billings</div>
+                    </div>
+
+                    <div class="tactical-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-index">03</span>
+                            <span class="badge-tag badge-dark">SESSIONS</span>
+                        </div>
+                        <div class="stat-label">COMPLETED DISPENSES</div>
+                        <div class="stat-value" th:text="${#lists.size(sessions)}">0</div>
+                        <div class="stat-subtext">Historical bay connections</div>
+                    </div>
+
+                    <div class="tactical-stat-card">
+                        <div class="stat-header">
+                            <span class="stat-index">04</span>
+                            <span class="badge-tag badge-green">ECOLOGICAL</span>
+                        </div>
+                        <div class="stat-label">CO2 AVOIDED (EST.)</div>
+                        <div class="stat-value" th:text="${#numbers.formatDecimal(totalEnergy * 0.82, 1, 1)} + ' kg'">0.0 kg</div>
+                        <div class="stat-subtext">vs ICE tailpipe emission</div>
+                    </div>
+                </div>
+
+                <!-- Session History Table Card -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
+                        <div style="font-family:var(--font-heading);font-size:1rem;font-weight:700">
+                            HISTORICAL TELEMETRY LOGS
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
+                            VERIFIED DATABASE LEDGER
+                        </span>
+                    </div>
+
+                    <div style="overflow-x:auto">
+                        <table class="tactical-table">
+                            <thead>
+                            <tr>
+                                <th>SESSION REF</th>
+                                <th>STATION</th>
+                                <th>CHARGER BAY</th>
+                                <th>START TIMESTAMP</th>
+                                <th>DURATION</th>
+                                <th>DISPENSED</th>
+                                <th>TARIFF TOTAL</th>
+                                <th>STATUS</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${sessions}">
+                                <td>
+                                    <span style="font-family:var(--font-mono);font-weight:700" th:text="'#SS-' + ${s.sessionId}">#SS-101</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight:700" th:text="${s.stationName}">Station Name</div>
+                                    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">Verified Node</div>
+                                </td>
+                                <td>
+                                    <span class="badge-tag badge-dark" th:text="${s.chargerNumber}">BAY-01</span>
+                                </td>
+                                <td style="font-family:var(--font-mono)" th:text="${s.startTime != null} ? ${#temporals.format(s.startTime,'dd MMM yyyy HH:mm')} : '—'">
+                                    28 Nov 2026 10:15
+                                </td>
+                                <td style="font-family:var(--font-mono)">
+                                    <span th:text="${s.chargingDuration}">45</span> min
+                                </td>
+                                <td style="font-family:var(--font-mono);font-weight:700;color:var(--green-dark)">
+                                    <span th:text="${s.energyConsumed}">28.4</span> kWh
+                                </td>
+                                <td style="font-family:var(--font-mono);font-weight:700">
+                                    ₹ <span th:text="${s.totalCost}">312.40</span>
+                                </td>
+                                <td>
+                                    <span th:if="${s.sessionStatus.name() == 'COMPLETED'}" class="badge-tag badge-green">COMPLETED</span>
+                                    <span th:if="${s.sessionStatus.name() == 'IN_PROGRESS'}" class="badge-tag badge-yellow">ACTIVE</span>
+                                    <span th:if="${s.sessionStatus.name() == 'STOPPED'}" class="badge-tag badge-dark">STOPPED</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(sessions)}">
+                                <td colspan="8" style="text-align:center;padding:32px;color:var(--text-secondary);font-family:var(--font-mono)">
+                                    No charging sessions recorded yet. Start your first session via an active booking.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

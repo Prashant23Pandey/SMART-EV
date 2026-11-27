@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Charging Session Telemetry')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: ticker}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: navbar('session')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container-wide" style="padding:20px 0 50px">
+    <div style="display:grid;grid-template-columns:260px 1fr;gap:20px" class="dash-inner-layout">
+        <div th:replace="~{fragments/user-sidebar :: sidebar('session')}"></div>
+
+        <div>
+            <div style="margin-bottom:20px">
+                <span class="badge-tag badge-green">LIVE CHARGING DISPENSING</span>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.03em;margin-top:4px">
+                    Active Charging Session Telemetry
+                </h1>
+                <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">
+                    Real-time energy dispensing monitor, live voltage/current telemetry simulation, and automated tariff computation.
+                </p>
+            </div>
+
+            <!-- Active Charging Session Telemetry Card -->
+            <div th:if="${activeSession != null}" style="background:var(--bg-white);border:2px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-elevated)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <span class="badge-tag badge-green">DISPENSING POWER</span>
+                        <h2 style="font-family:var(--font-heading);font-size:1.4rem;font-weight:800" th:text="${activeSession.stationName}">NIET Smart EV Charging</h2>
+                    </div>
+                    <span class="status-pill"><span class="pulse-dot"></span> High Voltage Stream</span>
+                </div>
+
+                <!-- Live Metrics Display -->
+                <div class="telemetry-grid" style="margin:16px 0">
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">01</span>
+                            <span class="card-category cat-telemetry">LIVE STREAM</span>
+                        </div>
+                        <div class="card-label">ENERGY DELIVERED</div>
+                        <div class="card-value" style="color:var(--green-dark)" id="liveEnergyKwh">24.6 kWh</div>
+                        <div class="card-sub">
+                            <span>Dispensing rate: ~50 kW DC</span>
+                            <span style="font-weight:700">TICKING</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">02</span>
+                            <span class="card-category cat-energy">CURRENT COST</span>
+                        </div>
+                        <div class="card-label">ESTIMATED COST</div>
+                        <div class="card-value" id="liveCostAmount">₹ 356.70</div>
+                        <div class="card-sub">
+                            <span>Tariff: ₹<span th:text="${activeSession.pricePerKwh}">14.5</span>/kWh</span>
+                            <span style="font-weight:700">REAL-TIME</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-top-row">
+                            <span class="card-index">03</span>
+                            <span class="card-category cat-network">BAY INFO</span>
+                        </div>
+                        <div class="card-label">DISPENSER UNIT</div>
+                        <div class="card-value" th:text="${activeSession.chargerNumber}">DC-01</div>
+                        <div class="card-sub">
+                            <span>Started: <span th:text="${activeSession.startTime}">10:15</span></span>
+                            <span style="font-weight:700">LOCKED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animated Progress Bar -->
+                <div style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px;margin-bottom:20px">
+                    <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:6px">
+                        <span>Vehicle Battery Progress (20% → 80% Fast Buffer)</span>
+                        <span id="progressPctText" style="font-weight:700;color:var(--green-dark)">72%</span>
+                    </div>
+                    <div style="background:#E6E9E2;border-radius:var(--radius-pill);height:14px;overflow:hidden;border:1px solid var(--border-color)">
+                        <div id="liveProgressBar" style="background:var(--green-primary);height:100%;width:72%;transition:width 1s ease"></div>
+                    </div>
+                </div>
+
+                <!-- End Session Form -->
+                <form method="post" th:action="@{/user/session/end}" style="border-top:1px dashed var(--border-color);padding-top:16px">
+                    <input type="hidden" name="bookingId" th:value="${activeSession.bookingId}">
+                    <div style="display:grid;grid-template-columns:1fr 200px;gap:14px;align-items:flex-end">
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>CONFIRM ENERGY DELIVERED (kWh) *</label>
+                            <input type="number" name="energyConsumed" id="inputEnergyConsumed" step="0.1" min="0.1" class="form-control" value="24.6" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-lg btn-pill" style="height:44px">
+                            ⏹ STOP CHARGING & SETTLE ↗
+                        </button>
+                    </div>
+                    <p style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-top:8px">
+                        Note: Clicking "Stop Charging" ends the power stream and redirects to polymorphic payment (UPI, Card, Wallet, Cash).
+                    </p>
+                </form>
+            </div>
+
+            <!-- Inactive State -->
+            <div th:if="${activeSession == null}" style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-tactical);display:flex;align-items:center;justify-content:space-between">
+                <div>
+                    <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:700;margin-bottom:4px">No active charging session streaming right now</h3>
+                    <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">Initiate power dispensing from your confirmed reservation below.</p>
+                </div>
+                <a th:href="@{/user/book}" class="btn btn-primary-tactical btn-sm btn-pill">Reserve Slot ⚡</a>
+            </div>
+
+            <!-- Start Session From Confirmed Bookings -->
+            <div style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
+                <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;margin-bottom:14px">
+                    Start Charging (Confirmed Bookings)
+                </h3>
+
+                <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                    <table class="tactical-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Station</th>
+                                <th>Charger Bay</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${bookings}">
+                                <td style="font-family:var(--font-mono);font-weight:700" th:text="'#' + ${b.bookingId}">#1</td>
+                                <td style="font-weight:700" th:text="${b.stationName}">GreenHub Central</td>
+                                <td style="font-family:var(--font-mono)" th:text="${b.chargerNumber}">DC-01</td>
+                                <td style="font-family:var(--font-mono)" th:text="${b.bookingDate} + ' (' + ${b.startTime} + ' - ' + ${b.endTime} + ')'">2026-11-28</td>
+                                <td><span class="badge-tag" th:classappend="${b.status.name() == 'CONFIRMED'} ? 'badge-green' : 'badge-outline'" th:text="${b.status}">CONFIRMED</span></td>
+                                <td>
+                                    <form th:if="${b.status.name() == 'CONFIRMED'}" method="post" th:action="@{/user/session/start}">
+                                        <input type="hidden" name="bookingId" th:value="${b.bookingId}">
+                                        <button type="submit" class="btn btn-primary-tactical btn-sm">▶ Start Plug & Charge</button>
+                                    </form>
+                                    <span th:if="${b.status.name() != 'CONFIRMED'}" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">Ineligible</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(bookings)}">
+                                <td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">
+                                    No bookings available. Book a slot to start a charging session.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Live simulation progression for active session
+    const hasActive = /*[[${activeSession != null}]]*/ false;
+    if (hasActive) {
+        let currentKwh = 24.6;
+        const ratePerKwh = /*[[${activeSession != null ? activeSession.pricePerKwh : 14.5}]]*/ 14.5;
+        let progress = 72;
+
+        setInterval(() => {
+            currentKwh += 0.05;
+            if (progress < 95) progress += 0.1;
+            
+            const cost = (currentKwh * ratePerKwh).toFixed(2);
+            const kwhDisplay = currentKwh.toFixed(1) + ' kWh';
+            
+            const energyEl = document.getElementById('liveEnergyKwh');
+            const costEl = document.getElementById('liveCostAmount');
+            const inputEl = document.getElementById('inputEnergyConsumed');
+            const barEl = document.getElementById('liveProgressBar');
+            const pctText = document.getElementById('progressPctText');
+
+            if (energyEl) energyEl.textContent = kwhDisplay;
+            if (costEl) costEl.textContent = '₹ ' + cost;
+            if (inputEl) inputEl.value = currentKwh.toFixed(1);
+            if (barEl) barEl.style.width = Math.min(progress, 100).toFixed(0) + '%';
+            if (pctText) pctText.textContent = Math.min(progress, 100).toFixed(0) + '%';
+        }, 3000);
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

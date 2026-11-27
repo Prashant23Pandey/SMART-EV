@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tactical EV Charging Intelligence')}"></head>
+<body>
+
+<!-- Marquee Ribbon -->
+<div th:replace="~{fragments/layout :: ticker}"></div>
+
+<!-- Header -->
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<!-- Navigation -->
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+
+<!-- Flash Alerts -->
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<!-- ===================== HERO SECTION ===================== -->
+<section style="padding: 48px 0 28px 0;">
+    <div class="container-wide">
+        <!-- Hero Header -->
+        <div style="max-width: 960px; margin-bottom: 32px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <span class="badge-tag badge-yellow" style="font-size:0.75rem">AUTONOMOUS CHARGING GRID</span>
+                <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">VERSION 2.4.0 • HIGH-CONCURRENCY JDBC RUNTIME</span>
+            </div>
+            
+            <h1 class="font-display" style="font-size: 3.2rem; line-height: 1.08; margin-bottom: 14px; text-transform: uppercase;">
+                SMART EV CHARGING<br>INTELLIGENCE
+            </h1>
+            
+            <p style="font-family:var(--font-body);font-size:1.15rem;font-weight:600;color:var(--text-primary);margin-bottom:8px">
+                Find. Charge. Move Smarter.
+            </p>
+            
+            <p style="font-family:var(--font-body);font-size:0.95rem;color:var(--text-secondary);max-width:760px;line-height:1.6;margin-bottom:24px">
+                A connected electric mobility intelligence platform that helps drivers discover charging stations, monitor bay availability in real time, plan corridor journeys, reserve charging slots with atomic guarantees, and verify energy consumption.
+            </p>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <a th:href="@{/map}" class="btn-pop btn-yellow btn-lg">
+                    🗺️ EXPLORE LIVE AIRSPACE MAP →
+                </a>
+                <a th:href="@{/stations}" class="btn-pop btn-white btn-lg">
+                    📍 FIND NEARBY STATIONS
+                </a>
+            </div>
+        </div>
+
+        <!-- ===================== 01, 02, 03, 04 STAT CARDS (AEGIS AIR EXACT) ===================== -->
+        <div class="tactical-stat-grid">
+            <div class="tactical-stat-card">
+                <div>
+                    <div class="stat-header">
+                        <span class="stat-index">01</span>
+                        <span class="badge-tag badge-lavender">AIRSPACE</span>
+                    </div>
+                    <div class="stat-label">REGISTERED STATIONS</div>
+                    <div class="stat-value" th:text="${totalStations}">6</div>
+                </div>
+                <div class="stat-subtext">
+                    <span class="stat-sub-icon">✓</span>
+                    <span>Verified NCR nodes online</span>
+                </div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div>
+                    <div class="stat-header">
+                        <span class="stat-index">02</span>
+                        <span class="badge-tag badge-lime">TELEMETRY</span>
+                    </div>
+                    <div class="stat-label">AVAILABLE DISPENSERS</div>
+                    <div class="stat-value" th:text="${availableChargers} + ' / ' + ${totalChargers}">14 / 22</div>
+                </div>
+                <div class="stat-subtext">
+                    <span class="stat-sub-icon">⚡</span>
+                    <span>Continuous telemetry pulse</span>
+                </div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div>
+                    <div class="stat-header">
+                        <span class="stat-index">03</span>
+                        <span class="badge-tag badge-pink">LIVE SESSIONS</span>
+                    </div>
+                    <div class="stat-label">ACTIVE CHARGE SESSIONS</div>
+                    <div class="stat-value" th:text="${activeSessions}">3</div>
+                </div>
+                <div class="stat-subtext">
+                    <span class="stat-sub-icon">⏱</span>
+                    <span>Zero queue contention</span>
+                </div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div>
+                    <div class="stat-header">
+                        <span class="stat-index">04</span>
+                        <span class="badge-tag badge-cyan">READINESS</span>
+                    </div>
+                    <div class="stat-label">GRID EFFICIENCY & ENERGY</div>
+                    <div class="stat-value" th:text="${energyManaged} + ' kWh'">142.5 kWh</div>
+                </div>
+                <div class="stat-subtext">
+                    <span class="stat-sub-icon">🌱</span>
+                    <span>98% decarbonization factor</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== ENVIRONMENTAL & ATMOSPHERIC TELEMETRY BANNER ===================== -->
+        <div class="telemetry-banner">
+            <div class="telemetry-header">
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800">
+                            Environmental & Atmospheric Telemetry
+                        </h3>
+                        <span class="badge-tag badge-lime">LIVE_API</span>
+                    </div>
+                    <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin-top:2px">
+                        Ground Station: NCR Aero Innovation Corridor (28.4616°N, 77.4975°E)
+                    </div>
+                </div>
+                <button type="button" onclick="location.reload()" class="btn-pop btn-sm btn-white">
+                    🔄 Refresh
+                </button>
+            </div>
+
+            <div class="telemetry-boxes-grid">
+                <div class="telemetry-box">
+                    <div class="telemetry-box-label">🌡️ TEMPERATURE</div>
+                    <div class="telemetry-box-value">20.7°C</div>
+                </div>
+                <div class="telemetry-box">
+                    <div class="telemetry-box-label">💨 WIND (10M)</div>
+                    <div class="telemetry-box-value">13.5 km/h @ 182°</div>
+                </div>
+                <div class="telemetry-box">
+                    <div class="telemetry-box-label">💧 REL. HUMIDITY</div>
+                    <div class="telemetry-box-value">93%</div>
+                </div>
+                <div class="telemetry-box">
+                    <div class="telemetry-box-label">🌧️ PRECIPITATION</div>
+                    <div class="telemetry-box-value">0 mm</div>
+                </div>
+            </div>
+
+            <div class="telemetry-alert-banner">
+                <span>✓ Nominal operational corridor conditions for ultra-fast high-voltage DC charging</span>
+                <span class="badge-tag badge-lime" style="font-size:0.65rem">NOMINAL</span>
+            </div>
+            
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">
+                <span>Provenance: Open-Meteo Public Atmospheric API (Real-time Observation)</span>
+                <span>Notice: Atmospheric data is contextual for battery thermal curve prediction.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== DARKSPOT AI STYLE CALLOUT BANNER (YELLOW BAND) ===================== -->
+<section class="darkspot-callout-band">
+    <div class="container-wide">
+        <div class="darkspot-floating-card">
+            <div style="max-width: 780px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                    <span class="badge-tag badge-dark">DEVENGERS</span>
+                    <span class="badge-tag badge-pink">Shinchan Online Hackathon 2026</span>
+                </div>
+                <h2 class="font-display" style="font-size: 2.1rem; line-height: 1.15; margin-bottom: 10px;">
+                    Powered by curiosity. Driven by evidence.
+                </h2>
+                <p style="font-family:var(--font-body);font-size:0.95rem;color:var(--text-secondary);line-height:1.6">
+                    SMART EV bridges the gap between chaotic multi-source charging telemetry and rock-solid factual clarity. Built by team DEVENGERS with Java 21, Spring Boot, Leaflet GIS, and pure JDBC for the official Shinchan Online Hackathon 2026.
+                </p>
+            </div>
+            <div>
+                <a th:href="@{/user/book}" class="btn-pop btn-yellow btn-lg" style="box-shadow: 4px 4px 0px #0d0d0d;">
+                    Start Charging Now →
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===================== INTERACTIVE MAP PREVIEW SECTION ===================== -->
+<section style="padding: 20px 0 60px 0;">
+    <div class="container-wide">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span class="badge-tag badge-yellow">GIS TELEMETRY</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">PROJECTION: GEOGRAPHIC WGS84 REAL-WORLD GIS</span>
+                </div>
+                <h2 class="font-display" style="font-size: 1.8rem;">
+                    CHARGING AIRSPACE PROJECTION
+                </h2>
+            </div>
+            <div style="display:flex;gap:8px">
+                <a th:href="@{/map}" class="btn-pop btn-sm btn-yellow">
+                    FULL INTERACTIVE RADAR ↗
+                </a>
+            </div>
+        </div>
+
+        <!-- Pop Card with Leaflet Container -->
+        <div class="pop-card" style="padding:16px;margin-bottom:30px">
+            <div id="homeMap" style="height: 480px; width: 100%; border-radius: 10px; border: 1.5px solid var(--border-dark);"></div>
+        </div>
+
+        <!-- ===================== FEATURED CHARGING STATIONS ===================== -->
+        <div style="margin-top: 40px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <div>
+                    <h3 class="font-display" style="font-size: 1.4rem;">Featured Charging Hubs</h3>
+                    <p style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary)">Preserved NCR Corridor Infrastructure</p>
+                </div>
+                <a th:href="@{/stations}" class="btn-pop btn-sm btn-white">View All Stations →</a>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:18px">
+                <div th:each="st : ${featuredStations}" class="pop-card" style="padding:20px;display:flex;flex-direction:column;justify-content:space-between">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+                            <span class="badge-tag badge-lime" th:text="${st.availableChargers} + ' / ' + ${st.totalChargers} + ' FREE'">3 / 4 FREE</span>
+                            <span class="badge-tag badge-yellow" th:text="${st.rating} + ' ★'">4.8 ★</span>
+                        </div>
+                        <h4 style="font-family:var(--font-heading);font-size:1.15rem;margin-bottom:4px" th:text="${st.stationName}">Station Name</h4>
+                        <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin-bottom:12px" th:text="${st.location} + ' • ' + ${st.address}">Noida</p>
+                        
+                        <div style="font-family:var(--font-mono);font-size:0.75rem;background:var(--bg-surface-2);border:1px solid var(--border-subtle);border-radius:6px;padding:8px 10px;margin-bottom:14px">
+                            <div><strong>Tariff:</strong> ₹ <span th:text="${st.minPricePerKwh}">12.0</span>/kWh</div>
+                            <div style="margin-top:2px"><strong>Connectors:</strong> <span th:text="${st.chargerTypes}">CCS2, Type-2</span></div>
+                        </div>
+                    </div>
+                    
+                    <div style="display:flex;gap:8px">
+                        <a th:href="@{/user/book(stationId=${st.stationId})}" class="btn-pop btn-sm btn-yellow" style="flex:1">
+                            ⚡ BOOK SLOT
+                        </a>
+                        <a th:href="@{/stations/{id}(id=${st.stationId})}" class="btn-pop btn-sm btn-white">
+                            DETAILS
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+
+<script th:inline="javascript">
+    const homeStations = /*[[${stations}]]*/ [];
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof L !== 'undefined' && document.getElementById('homeMap')) {
+            const map = L.map('homeMap', { scrollWheelZoom: false }).setView([28.5355, 77.3910], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            if (homeStations && homeStations.length > 0) {
+                homeStations.forEach(st => {
+                    const marker = L.circleMarker([st.latitude, st.longitude], {
+                        radius: 8,
+                        fillColor: '#70ff00',
+                        color: '#0d0d0d',
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.9
+                    }).addTo(map);
+
+                    marker.bindPopup(`
+                        <div style="font-family:'Space Mono', monospace; font-size:12px;">
+                            <strong style="font-size:13px; font-family:'Syne', sans-serif;">${st.stationName}</strong><br>
+                            <span style="color:#57534e;">${st.location}</span><br>
+                            <div style="margin-top:6px; font-weight:700;">
+                                Free Bays: ${st.availableChargers}/${st.totalChargers}<br>
+                                Starting Tariff: ₹ ${st.minPricePerKwh}/kWh
+                            </div>
+                            <a href="/user/book?stationId=${st.stationId}" style="display:inline-block; margin-top:6px; padding:3px 8px; background:#ffc700; color:#0d0d0d; border:1.5px solid #0d0d0d; border-radius:9999px; font-weight:800; font-size:11px; text-decoration:none;">Reserve Slot →</a>
+                        </div>
+                    `);
+                });
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

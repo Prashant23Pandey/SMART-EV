@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reserve Charging Slot')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: ticker}"></div>
+<header th:replace="~{fragments/layout :: header}"></header>
+<nav th:replace="~{fragments/layout :: navbar('book')}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="container-wide" style="padding:20px 0 50px">
+    <div style="display:grid;grid-template-columns:260px 1fr;gap:20px" class="dash-inner-layout">
+        <div th:replace="~{fragments/user-sidebar :: sidebar('book')}"></div>
+
+        <div>
+            <div style="margin-bottom:20px">
+                <span class="badge-tag badge-green">ATOMIC SLOT RESERVATION</span>
+                <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.03em;margin-top:4px">
+                    Book a High-Voltage Charging Slot
+                </h1>
+                <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">
+                    Select station, charger bay technology, calendar date, and confirm your guaranteed time slot with race-condition protection.
+                </p>
+            </div>
+
+            <form method="post" th:action="@{/user/book}" id="bookForm">
+                <!-- Step 1: Station, Date & Charger -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;margin-bottom:20px;box-shadow:var(--shadow-tactical)">
+                    <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800;margin-bottom:14px">
+                        1. Station & Charger Bay Selection
+                    </h3>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:14px">
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>CHARGING STATION *</label>
+                            <select id="stationSelect" name="stationId" class="form-control" style="font-family:var(--font-mono)" onchange="location.href='/user/book?stationId='+this.value">
+                                <option value="">— Select Station —</option>
+                                <option th:each="s : ${stations}" th:value="${s.stationId}"
+                                        th:text="${s.stationName} + ' (' + ${s.location} + ')'"
+                                        th:selected="${stationId != null && stationId == s.stationId}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0">
+                            <label>BOOKING DATE *</label>
+                            <input type="date" id="dateInput" name="date" class="form-control" th:value="${selectedDate}"
+                                   th:min="${#temporals.format(#temporals.createNow(),'yyyy-MM-dd')}"
+                                   onchange="if(document.getElementById('stationSelect').value){ location.href='/user/book?stationId='+document.getElementById('stationSelect').value+'&date='+this.value; }">
+                        </div>
+                    </div>
+
+                    <div class="form-group" th:if="${chargers != null}" style="margin-bottom:0;margin-top:14px">
+                        <label>CHARGER BAY UNIT *</label>
+                        <select id="chargerSelect" name="chargerId" class="form-control" style="font-family:var(--font-mono)"
+                                onchange="location.href='/user/book?stationId='+document.getElementById('stationSelect').value+'&date='+document.getElementById('dateInput').value+'&chargerId='+this.value">
+                            <option value="">— Select Charger Bay —</option>
+                            <option th:each="c : ${chargers}" th:value="${c.chargerId}"
+                                    th:text="${c.chargerNumber} + ' · ' + ${c.chargerType.label()} + ' · ' + ${c.powerRating} + 'kW · ₹' + ${c.pricePerKwh} + '/kWh · ' + ${c.status}"
+                                    th:selected="${chargerId != null && chargerId == c.chargerId}"
+                                    th:disabled="${!c.available}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 2: Available Slots Picker -->
+                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;margin-bottom:20px;box-shadow:var(--shadow-tactical)">
+                    <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800;margin-bottom:14px">
+                        2. Select Time Slot
+                    </h3>
+
+                    <div th:if="${slots == null}" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);padding:14px 0">
+                        Please select a charging station and charger bay above to load real-time slot availability.
+                    </div>
+
+                    <div th:if="${slots != null}" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:10px;margin-bottom:18px">
+                        <label th:each="slot : ${slots}"
+                               style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:10px;text-align:center;cursor:pointer;display:block"
+                               th:styleappend="${slot.booked} ? 'opacity:0.4;cursor:not-allowed;' : ''">
+                            <input type="radio" name="slotId" th:value="${slot.slotId}" th:disabled="${slot.booked}" required style="accent-color:var(--green-dark)">
+                            <div style="font-family:var(--font-mono);font-size:0.82rem;font-weight:700;margin-top:4px" th:text="${slot.startTime} + ' - ' + ${slot.endTime}">10:00</div>
+                            <span class="badge-tag" style="margin-top:4px;display:inline-block"
+                                  th:classappend="${slot.booked} ? 'badge-outline' : 'badge-green'"
+                                  th:text="${slot.booked} ? 'BOOKED' : 'FREE'">FREE</span>
+                        </label>
+                    </div>
+
+                    <!-- Step 3: Vehicle Selection & Confirm -->
+                    <div th:if="${slots != null}" style="border-top:1px dashed var(--border-color);padding-top:16px">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:16px">
+                            <div class="form-group" style="margin-bottom:0">
+                                <label>SELECT YOUR REGISTERED EV</label>
+                                <select name="vehicleId" class="form-control" style="font-family:var(--font-mono)">
+                                    <option value="">— Select Vehicle (Optional) —</option>
+                                    <option th:each="v : ${vehicles}" th:value="${v.vehicleId}"
+                                            th:text="${v.vehicleNumber} + ' · ' + ${v.vehicleModel} + ' (' + ${v.batteryCapacity} + ' kWh)'"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-tactical btn-lg btn-pill">
+                            ⚡ CONFIRM & LOCK CHARGING SLOT ↗
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>
