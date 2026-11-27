@@ -68,6 +68,14 @@ mvnw.cmd spring-boot:run
 
 Then open **http://localhost:8080**.
 
+## Vercel prototype deployment
+The root `Dockerfile` deploys the Spring Boot application using Vercel's container runtime. The hosted prototype uses an in-memory H2 database: demo changes are temporary and can reset when instances restart. Do not enter real personal or payment data. The demo accounts below are public.
+
+Deploy from the project root with the Vercel CLI:
+```
+vercel deploy --prod
+```
+
 On first startup the app:
 1. Creates all tables from `src/main/resources/db/schema-h2.sql`.
 2. Seeds demo data (admin, users, vehicles, 3 stations, chargers) via `DataSeeder` — passwords are BCrypt-hashed.
