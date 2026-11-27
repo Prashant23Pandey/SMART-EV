@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Smart search + recommendation logic — plain, explainable Java.
+ * Smart search + recommendation logic for Delhi NCR EV Charging Network.
  * Calculates real-time distance (Haversine formula), availability scores,
  * waiting time estimates, and provides transparent recommendation rationale.
  */
@@ -34,41 +34,96 @@ public class RecommendationService {
         return search(location, chargerType, minAvailable, maxPrice, status, null, null, null);
     }
 
-    /**
-     * Advanced search with optional user coordinates (lat, lon) and max radius.
-     */
     public List<StationCard> search(String location, String chargerType, Integer minAvailable,
                                     Double maxPrice, String status,
                                     Double userLat, Double userLon, Double maxDistanceKm) {
+        return search(location, null, chargerType, minAvailable, maxPrice, status, null, userLat, userLon, maxDistanceKm);
+    }
+
+    /**
+     * Advanced multi-attribute search across Delhi NCR.
+     */
+    public List<StationCard> search(String query, String city, String chargerType, Integer minAvailable,
+                                    Double maxPrice, String status, String verificationStatus,
+                                    Double userLat, Double userLon, Double maxDistanceKm) {
         List<StationCard> cards = new ArrayList<>();
-        for (ChargingStation st : stationService.findAll()) {
+        List<ChargingStation> allStations = stationService.findAll();
+
+        for (ChargingStation st : allStations) {
             List<Charger> chargers = chargerService.findByStation(st.getStationId());
             StationCard card = buildCard(st, chargers, userLat, userLon);
 
             // ---- Filters ----
-            if (notBlank(location) && !containsIgnoreCase(card.getLocation(), location)
-                    && !containsIgnoreCase(card.getStationName(), location)
-                    && !containsIgnoreCase(card.getAddress(), location)) {
-                continue;
+            // 1. Keyword search (Name, City, Sector, Locality, Address, Operator)
+            if (notBlank(query)) {
+                String q = query.trim().toLowerCase();
+                boolean matchesKeyword = containsIgnoreCase(card.getStationName(), q)
+                        || containsIgnoreCase(card.getCity(), q)
+                        || containsIgnoreCase(card.getSector(), q)
+                        || containsIgnoreCase(card.getLocality(), q)
+                        || containsIgnoreCase(card.getLocation(), q)
+                        || containsIgnoreCase(card.getAddress(), q)
+                        || containsIgnoreCase(card.getOperatorName(), q);
+                if (!matchesKeyword) continue;
             }
+
+            // 2. City filter
+            if (notBlank(city) && !city.equalsIgnoreCase("All") && !city.equalsIgnoreCase("All NCR")) {
+                String c = city.trim().toLowerCase();
+                boolean matchesCity = containsIgnoreCase(card.getCity(), c)
+                        || containsIgnoreCase(card.getLocation(), c)
+                        || containsIgnoreCase(card.getAddress(), c);
+                if (!matchesCity) continue;
+            }
+
+            // 3. Charger Technology / Connector type
             if (notBlank(chargerType)) {
                 String ct = chargerType.trim().toUpperCase();
-                boolean matchesType = card.getChargerTypes().toUpperCase().contains(ct);
-                boolean matchesConnector = chargers.stream().anyMatch(c ->
-                        c.getConnectorType() != null && c.getConnectorType().toUpperCase().contains(ct));
-                if (!matchesType && !matchesConnector) {
+                boolean matchesType = card.getChargerTypes().toUpperCase().contains(ct)
+                        || (card.getConnectorTypes() != null && card.getConnectorTypes().toUpperCase().contains(ct))
+                        || (card.getChargingSpeed() != null && card.getChargingSpeed().toUpperCase().contains(ct));
+                boolean matchesInternalChargers = chargers.stream().anyMatch(c ->
+                        (c.getConnectorType() != null && c.getConnectorType().toUpperCase().contains(ct))
+                        || (c.getChargerType() != null && c.getChargerType().name().contains(ct)));
+                if (!matchesType && !matchesInternalChargers) {
                     continue;
                 }
             }
+
+            // 4. Min available bays
             if (minAvailable != null && card.getAvailableChargers() < minAvailable) {
                 continue;
             }
+
+            // 5. Max tariff (Rs./kWh)
             if (maxPrice != null && card.getMinPricePerKwh() > maxPrice) {
                 continue;
             }
-            if (notBlank(status) && !card.getStatus().name().equalsIgnoreCase(status)) {
-                continue;
+
+            // 6. Operational / Availability Status
+            if (notBlank(status)) {
+                String stUpper = status.trim().toUpperCase();
+                if ("AVAILABLE".equals(stUpper)) {
+                    if (card.getAvailableChargers() <= 0 || card.getStatus() == StationStatus.CLOSED) {
+                        continue;
+                    }
+                } else if ("BUSY".equals(stUpper)) {
+                    if (card.getAvailableChargers() > 0 || card.getStatus() == StationStatus.CLOSED) {
+                        continue;
+                    }
+                } else if (!card.getStatus().name().equalsIgnoreCase(status)) {
+                    continue;
+                }
             }
+
+            // 7. Verification Status (VERIFIED vs NEEDS_VERIFICATION)
+            if (notBlank(verificationStatus)) {
+                if (!verificationStatus.equalsIgnoreCase(card.getVerificationStatus())) {
+                    continue;
+                }
+            }
+
+            // 8. Max Distance Radius (km)
             if (maxDistanceKm != null && card.getDistanceKm() > 0 && card.getDistanceKm() > maxDistanceKm) {
                 continue;
             }
@@ -76,8 +131,13 @@ public class RecommendationService {
             cards.add(card);
         }
 
-        // Sort by recommendation score (best first) and flag the top one.
-        cards.sort(Comparator.comparingDouble(StationCard::getScore).reversed());
+        // If user coordinates provided, sort primarily by distance, otherwise by score
+        if (userLat != null && userLon != null) {
+            cards.sort(Comparator.comparingDouble(StationCard::getDistanceKm));
+        } else {
+            cards.sort(Comparator.comparingDouble(StationCard::getScore).reversed());
+        }
+
         if (!cards.isEmpty()) {
             cards.get(0).setRecommended(true);
         }
@@ -94,19 +154,27 @@ public class RecommendationService {
         StationCard card = new StationCard();
         card.setStationId(st.getStationId());
         card.setStationName(st.getStationName());
+        card.setOperatorName(st.getOperatorName());
         card.setLocation(st.getLocation());
         card.setAddress(st.getAddress());
+        card.setLocality(st.getLocality());
+        card.setSector(st.getSector());
+        card.setCity(st.getCity());
+        card.setState(st.getState());
         card.setStatus(st.getStatus());
-        card.setTotalChargers(chargers.size());
         card.setLatitude(st.getLatitude());
         card.setLongitude(st.getLongitude());
         card.setRating(st.getRating() > 0 ? st.getRating() : 4.7);
         card.setFacilities(st.getFacilities());
         card.setPricingNotes(st.getPricingNotes());
-
-        if (st.getOpeningTime() != null && st.getClosingTime() != null) {
-            card.setOpeningHours(st.getOpeningTime() + " - " + st.getClosingTime());
-        }
+        card.setDataSource(st.getDataSource());
+        card.setVerificationStatus(st.getVerificationStatus());
+        card.setOperationalStatus(st.getOperationalStatus());
+        card.setAvailabilityStatus(st.getAvailabilityStatus());
+        card.setConnectorTypes(st.getConnectorTypes());
+        card.setChargingSpeed(st.getChargingSpeed());
+        card.setPowerKw(st.getPowerKw());
+        card.setOpeningHours(st.getOpeningHours() != null ? st.getOpeningHours() : "07:00 - 23:00");
 
         // Calculate distance if user coordinates provided
         if (userLat != null && userLon != null && st.getLatitude() != 0 && st.getLongitude() != 0) {
@@ -114,32 +182,45 @@ public class RecommendationService {
             card.setDistanceKm(Math.round(dist * 10.0) / 10.0);
         }
 
-        int available = 0;
-        int occupied = 0;
-        double minPrice = Double.MAX_VALUE;
-        Set<String> types = new LinkedHashSet<>();
-        Set<String> connectors = new LinkedHashSet<>();
+        // If internal chargers exist in DB, derive live stats from chargers table
+        if (!chargers.isEmpty()) {
+            int available = 0;
+            int occupied = 0;
+            double minPrice = Double.MAX_VALUE;
+            Set<String> types = new LinkedHashSet<>();
+            Set<String> connectors = new LinkedHashSet<>();
 
-        for (Charger ch : chargers) {
-            if (ch.getStatus() == ChargerStatus.AVAILABLE) available++;
-            if (ch.getStatus() == ChargerStatus.OCCUPIED) occupied++;
-            if (ch.getPricePerKwh() < minPrice) minPrice = ch.getPricePerKwh();
-            types.add(ch.getChargerType().label());
-            if (ch.getConnectorType() != null && !ch.getConnectorType().isBlank()) {
-                connectors.add(ch.getConnectorType());
+            for (Charger ch : chargers) {
+                if (ch.getStatus() == ChargerStatus.AVAILABLE) available++;
+                if (ch.getStatus() == ChargerStatus.OCCUPIED) occupied++;
+                if (ch.getPricePerKwh() < minPrice) minPrice = ch.getPricePerKwh();
+                types.add(ch.getChargerType().label());
+                if (ch.getConnectorType() != null && !ch.getConnectorType().isBlank()) {
+                    connectors.add(ch.getConnectorType());
+                }
             }
+
+            card.setTotalChargers(chargers.size());
+            card.setAvailableChargers(available);
+            card.setMinPricePerKwh(minPrice == Double.MAX_VALUE ? (st.getPricePerKwh() > 0 ? st.getPricePerKwh() : 14.5) : minPrice);
+            card.setChargerTypes(types.isEmpty() ? (st.getConnectorTypes() != null ? st.getConnectorTypes() : "CCS-2, Type 2") : String.join(", ", types));
+            card.setEstimatedWaitingMinutes(estimateWaiting(available, occupied, chargers.size()));
+        } else {
+            // External discovery station
+            card.setTotalChargers(st.getTotalChargers());
+            card.setAvailableChargers(st.getAvailableChargers());
+            card.setMinPricePerKwh(st.getPricePerKwh() > 0 ? st.getPricePerKwh() : 14.5);
+            card.setChargerTypes(st.getConnectorTypes() != null ? st.getConnectorTypes() : "CCS-2, Type 2");
+            int occupied = Math.max(0, st.getTotalChargers() - st.getAvailableChargers());
+            card.setEstimatedWaitingMinutes(estimateWaiting(st.getAvailableChargers(), occupied, st.getTotalChargers()));
         }
 
-        card.setAvailableChargers(available);
-        card.setMinPricePerKwh(minPrice == Double.MAX_VALUE ? 0 : minPrice);
-        card.setChargerTypes(types.isEmpty() ? "None" : String.join(", ", types));
-        card.setEstimatedWaitingMinutes(estimateWaiting(available, occupied, chargers.size()));
         card.setScore(score(card));
 
         // Formulate transparent rationale
-        if (available > 0) {
-            card.setRecommendationReason(available + " bay(s) available now • Lowest rate Rs. "
-                    + (card.getMinPricePerKwh() > 0 ? card.getMinPricePerKwh() : "12.0") + "/kWh • Rating " + card.getRating() + "★");
+        if (card.getAvailableChargers() > 0) {
+            card.setRecommendationReason(card.getAvailableChargers() + " bay(s) available now • Lowest rate ₹"
+                    + (card.getMinPricePerKwh() > 0 ? card.getMinPricePerKwh() : "14.5") + "/kWh • Rating " + card.getRating() + "★");
         } else {
             card.setRecommendationReason("Estimated wait: " + card.getEstimatedWaitingMinutes() + " mins • Queue waitlist available");
         }
@@ -154,10 +235,6 @@ public class RecommendationService {
         return blocks * 30;
     }
 
-    /**
-     * Score calculation rewards availability, high rating, and open status,
-     * penalising high tariff and long waiting times.
-     */
     private double score(StationCard card) {
         double s = 0;
         s += card.getAvailableChargers() * 12.0;
@@ -169,14 +246,12 @@ public class RecommendationService {
         }
         if (card.getStatus() == StationStatus.AVAILABLE) s += 8;
         if (card.getStatus() == StationStatus.CLOSED || card.getStatus() == StationStatus.MAINTENANCE) s -= 50;
+        if (!card.isVerified()) s -= 15; // Unverified stations penalized in recommendation ranking
         return Math.round(s * 100.0) / 100.0;
     }
 
-    /**
-     * Haversine formula to compute distance in km between two geo coordinates.
-     */
     public static double haversineKm(double lat1, double lon1, double lat2, double lon2) {
-        final double R = 6371.0; // Earth radius in km
+        final double R = 6371.0;
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)

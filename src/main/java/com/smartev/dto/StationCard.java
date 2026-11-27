@@ -10,8 +10,13 @@ public class StationCard {
 
     private int stationId;
     private String stationName;
+    private String operatorName = "Smart EV Network";
     private String location;
     private String address;
+    private String locality;
+    private String sector;
+    private String city;
+    private String state = "Delhi NCR";
     private int totalChargers;
     private int availableChargers;
     private String chargerTypes;          // e.g. "AC, DC Fast, DC Rapid"
@@ -30,17 +35,49 @@ public class StationCard {
     private String openingHours = "06:00 - 23:00";
     private boolean favourite;
 
+    // Discovery & Geospatial classification
+    private String dataSource = "INTERNAL";
+    private String verificationStatus = "VERIFIED";
+    private String operationalStatus = "OPERATIONAL";
+    private String availabilityStatus = "AVAILABLE";
+    private String connectorTypes = "CCS-2, Type 2";
+    private String chargingSpeed = "Fast (50kW)";
+    private double powerKw = 50.0;
+
+    public boolean isManaged() {
+        return dataSource == null || "INTERNAL".equalsIgnoreCase(dataSource);
+    }
+
+    public boolean isVerified() {
+        return "VERIFIED".equalsIgnoreCase(verificationStatus);
+    }
+
     public int getStationId() { return stationId; }
     public void setStationId(int stationId) { this.stationId = stationId; }
 
     public String getStationName() { return stationName; }
     public void setStationName(String stationName) { this.stationName = stationName; }
 
+    public String getOperatorName() { return operatorName; }
+    public void setOperatorName(String operatorName) { this.operatorName = operatorName; }
+
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
 
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+
+    public String getLocality() { return locality; }
+    public void setLocality(String locality) { this.locality = locality; }
+
+    public String getSector() { return sector; }
+    public void setSector(String sector) { this.sector = sector; }
+
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+
+    public String getState() { return state; }
+    public void setState(String state) { this.state = state; }
 
     public int getTotalChargers() { return totalChargers; }
     public void setTotalChargers(int totalChargers) { this.totalChargers = totalChargers; }
@@ -92,4 +129,25 @@ public class StationCard {
 
     public boolean isFavourite() { return favourite; }
     public void setFavourite(boolean favourite) { this.favourite = favourite; }
+
+    public String getDataSource() { return dataSource; }
+    public void setDataSource(String dataSource) { this.dataSource = dataSource; }
+
+    public String getVerificationStatus() { return verificationStatus; }
+    public void setVerificationStatus(String verificationStatus) { this.verificationStatus = verificationStatus; }
+
+    public String getOperationalStatus() { return operationalStatus; }
+    public void setOperationalStatus(String operationalStatus) { this.operationalStatus = operationalStatus; }
+
+    public String getAvailabilityStatus() { return availabilityStatus; }
+    public void setAvailabilityStatus(String availabilityStatus) { this.availabilityStatus = availabilityStatus; }
+
+    public String getConnectorTypes() { return connectorTypes; }
+    public void setConnectorTypes(String connectorTypes) { this.connectorTypes = connectorTypes; }
+
+    public String getChargingSpeed() { return chargingSpeed; }
+    public void setChargingSpeed(String chargingSpeed) { this.chargingSpeed = chargingSpeed; }
+
+    public double getPowerKw() { return powerKw; }
+    public void setPowerKw(double powerKw) { this.powerKw = powerKw; }
 }

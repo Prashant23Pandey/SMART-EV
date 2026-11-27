@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Interactive Geospatial EV Map | Tactical Radar')}"></head>
+<head th:replace="~{fragments/layout :: head('Delhi NCR EV Map Intelligence | Tactical Radar')}"></head>
 <body>
 
 <div th:replace="~{fragments/layout :: ticker}"></div>
@@ -8,115 +8,144 @@
 <nav th:replace="~{fragments/layout :: navbar('map')}"></nav>
 <div th:replace="~{fragments/layout :: flash}"></div>
 
-<main class="container-wide" style="padding:20px 0 40px">
+<main class="container-wide" style="padding:16px 0 40px">
 
-    <!-- Airspace Tactical Projection Header Bar -->
-    <div style="background:#ffffff;border:1.5px solid var(--border-dark);border-radius:14px;padding:12px 18px;box-shadow:var(--shadow-pop);display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <!-- Top Tactical Projection Header Bar -->
+    <div style="background:#ffffff;border:1.5px solid var(--border-dark);border-radius:14px;padding:12px 18px;box-shadow:var(--shadow-pop);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
         <div style="display:flex;align-items:center;gap:12px">
-            <div style="width:34px;height:34px;background:var(--sunshine-yellow);border:1.5px solid var(--border-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:1.5px 1.5px 0px var(--border-dark);font-size:16px">
-                🧭
+            <div style="width:36px;height:36px;background:var(--sunshine-yellow);border:1.5px solid var(--border-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:1.5px 1.5px 0px var(--border-dark);font-size:18px">
+                ⚡
             </div>
             <div>
                 <h2 class="font-display" style="font-size:1.15rem;margin-bottom:2px">
-                    Airspace Tactical Projection
+                    Delhi NCR Geospatial EV Airspace
                 </h2>
                 <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary)">
-                    Projection: Geographic WGS84 Real-World GIS • Autonomous Telemetry Pulse
+                    WGS84 Real-World GIS • Coverage: Delhi • Noida • Gr. Noida • Gurugram • Ghaziabad • Faridabad
                 </div>
             </div>
         </div>
 
-        <div style="display:flex;align-items:center;gap:8px">
-            <button type="button" class="btn-pop btn-sm btn-white">
-                📐 Vector Schematic
+        <!-- Central Search Bar with Instant Autocomplete -->
+        <div style="position:relative;flex:1;max-width:440px;min-width:280px">
+            <div style="position:relative">
+                <input type="text" id="mapSearchInput" placeholder="🔍 Search station, sector (e.g. Sector 62), city, operator..."
+                       class="tactical-input" style="width:100%;padding-left:14px;font-weight:700;box-shadow:2px 2px 0px #0d0d0d">
+            </div>
+            <div id="mapSearchSuggestions" class="search-suggest-box"></div>
+        </div>
+
+        <!-- Right Controls (Live Location & Refresh) -->
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-pop btn-sm btn-lime" id="btnLiveLocation">
+                ⚡ LIVE LOCATION API
             </button>
-            <button type="button" class="btn-pop btn-sm btn-black">
-                🗺️ Geographic Map
+            <button type="button" class="btn-pop btn-sm btn-white" onclick="location.reload()" title="Refresh telemetry">
+                🔄 REFRESH
             </button>
         </div>
     </div>
 
-    <!-- Map & Radar Split Layout (Exact Aegis Air Screenshot Architecture) -->
+    <!-- Secondary Control Bar (Region, Tech, Status, Radius, Overlays) -->
+    <div style="background:#ffffff;border:1.5px solid var(--border-dark);border-radius:12px;padding:10px 16px;box-shadow:var(--shadow-pop);display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <!-- Region Selector & Radius -->
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;text-transform:uppercase">REGION:</span>
+            <select id="mapCitySelector" class="tactical-input" style="font-weight:700;padding:4px 10px;font-size:0.78rem">
+                <option value="All">All Delhi NCR</option>
+                <option value="Delhi">Delhi (Central, South, Dwarka, Rohini)</option>
+                <option value="Noida">Noida (Sectors 18, 62, 132, 135)</option>
+                <option value="Greater Noida">Greater Noida (Pari Chowk, Alpha, Beta)</option>
+                <option value="Gurugram">Gurugram (Cyber City, Udyog Vihar, Golf Course)</option>
+                <option value="Ghaziabad">Ghaziabad (Indirapuram, Raj Nagar, Hwy)</option>
+                <option value="Faridabad">Faridabad (Mathura Rd, Sec 35, Ballabhgarh)</option>
+            </select>
+
+            <span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:800;text-transform:uppercase;margin-left:6px">RADIUS:</span>
+            <select id="mapRadiusSelector" class="tactical-input" style="font-weight:700;padding:4px 10px;font-size:0.78rem">
+                <option value="999">All NCR</option>
+                <option value="2">Within 2 km</option>
+                <option value="5">Within 5 km</option>
+                <option value="10">Within 10 km</option>
+                <option value="20">Within 20 km</option>
+                <option value="50">Within 50 km</option>
+            </select>
+        </div>
+
+        <!-- Filter Chips (Availability & Speed) -->
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn-pop btn-sm btn-black" data-filter-type="status" data-filter-val="">All</button>
+            <button type="button" class="btn-pop btn-sm btn-white" data-filter-type="status" data-filter-val="AVAILABLE">Available</button>
+            <button type="button" class="btn-pop btn-sm btn-white" data-filter-type="status" data-filter-val="BUSY">Busy</button>
+            <button type="button" class="btn-pop btn-sm btn-white" data-filter-type="tech" data-filter-val="DC_FAST">DC Fast</button>
+            <button type="button" class="btn-pop btn-sm btn-white" data-filter-type="tech" data-filter-val="DC_RAPID">DC Rapid</button>
+            <button type="button" class="btn-pop btn-sm btn-white" data-filter-type="status" data-filter-val="NEEDS_VERIFICATION">⚠️ Unverified</button>
+        </div>
+
+        <!-- Overlays (OSM vs Tactical Gray, Heatmap) -->
+        <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="btn-pop btn-sm btn-black" id="toggleOsmStandard">OSM Standard</button>
+            <button type="button" class="btn-pop btn-sm btn-white" id="toggleTacticalGray">Tactical Gray</button>
+            <button type="button" class="btn-pop btn-sm btn-white" id="toggleDensityHeat">+ Swarm / Heatmap</button>
+        </div>
+    </div>
+
+    <!-- Map & Radar Split Layout (Exact Aegis Air Architecture) -->
     <div class="map-layout-grid">
         
-        <!-- Left: Geospatial Airspace Overlay Map Viewport -->
+        <!-- Left Column: Map Viewport -->
         <div class="map-viewport-panel">
-            <div class="map-controls-row">
-                <div>
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
-                        <h3 class="font-display" style="font-size:1.15rem">Geospatial Airspace Overlay</h3>
-                        <span class="badge-tag badge-yellow">SYNTHETIC_OVERLAY</span>
-                    </div>
-                    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">
-                        Projection: OpenStreetMap WGS84 • ±15 km tactical charging corridor
-                    </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:8px">
+                    <span class="badge-tag badge-dark">LEAFLET CLUSTER ENGINE</span>
+                    <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary)">Green: Available • Orange: Partial • Red: Busy • Yellow: Unverified</span>
                 </div>
-
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <select id="mapCitySelector" class="tactical-input" style="font-weight:700">
-                        <option value="">Bengaluru Aero Innovation Corridor</option>
-                        <option value="Noida">NCR Knowledge Park II Corridor</option>
-                        <option value="Delhi">Delhi Central Aerocity Node</option>
-                        <option value="Gurugram">Gurugram Cyber Hub Express</option>
-                    </select>
-
-                    <button type="button" class="btn-pop btn-sm btn-lime" id="btnLiveLocation">
-                        ⚡ Live Location API
-                    </button>
-                </div>
+                <span class="badge-tag badge-green">GEOSPATIAL WGS84</span>
             </div>
 
-            <!-- Second Layer Filter Control Row -->
-            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-                <button type="button" class="btn-pop btn-sm btn-black" id="toggleOsmStandard">OSM Standard</button>
-                <button type="button" class="btn-pop btn-sm btn-white" id="toggleTacticalGray">Tactical Gray</button>
-                <button type="button" class="btn-pop btn-sm btn-white" id="toggleDensityHeat">+ Swarm / Heatmap</button>
-                <button type="button" class="btn-pop btn-sm btn-white" onclick="location.reload()">+ Degradation</button>
-            </div>
-
-            <!-- Map Viewport -->
-            <div id="leafletMap" style="height: 620px; width: 100%; border-radius: 10px; border: 1.5px solid var(--border-dark);"></div>
+            <!-- Leaflet Map Container -->
+            <div id="leafletMap" style="height: 640px; width: 100%; border-radius: 12px; border: 1.5px solid var(--border-dark); box-shadow: var(--shadow-pop);"></div>
         </div>
 
         <!-- Right Column: Radar Inventory & Target Inspector -->
-        <div style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;flex-direction:column;gap:16px">
             
             <!-- Radar Inventory Panel (Top Right) -->
             <div class="radar-inventory-panel">
                 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--border-dark);padding-bottom:10px">
                     <div>
                         <h3 class="font-display" style="font-size:1.05rem">Radar Inventory</h3>
-                        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary)">Active tracking signatures</div>
+                        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary)">Active tracking signatures across NCR</div>
                     </div>
-                    <span class="badge-tag badge-yellow" th:text="${#lists.size(stations)} + ' TARGETS'">6 TARGETS</span>
+                    <span class="badge-tag badge-yellow" id="radarTargetCount" th:text="${#lists.size(stations)} + ' TARGETS'">46 TARGETS</span>
                 </div>
 
-                <div style="display:flex;flex-direction:column;gap:8px">
+                <div id="radarInventoryList" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px">
                     <div th:each="st, stat : ${stations}"
                          class="radar-target-row"
                          th:classappend="${stat.index == 0} ? 'selected' : ''"
-                         th:attr="data-id=${st.stationId}, data-name=${st.stationName}, data-loc=${st.location}, data-avail=${st.availableChargers}, data-tot=${st.totalChargers}, data-price=${st.minPricePerKwh}, data-rating=${st.rating}, data-wait=${st.estimatedWaitingMinutes}, data-lat=${st.latitude}, data-lon=${st.longitude}"
-                         onclick="selectRadarTarget(this)">
+                         th:attr="data-id=${st.stationId}"
+                         th:onclick="'window.SmartEvMap.flyToStation(' + ${st.stationId} + ')'">
                         
                         <div style="display:flex;align-items:center;gap:10px">
                             <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;border:1px solid #0d0d0d;box-shadow:0 0 4px #ef4444"
                                   th:style="${st.availableChargers > 0} ? 'width:8px;height:8px;border-radius:50%;background:#70ff00;border:1px solid #0d0d0d;box-shadow:0 0 4px #70ff00' : 'width:8px;height:8px;border-radius:50%;background:#ef4444;border:1px solid #0d0d0d;box-shadow:0 0 4px #ef4444'"></span>
                             <div>
                                 <div style="display:flex;align-items:center;gap:6px">
-                                    <strong style="font-family:var(--font-mono);font-size:0.8rem;letter-spacing:-0.02em" th:text="${st.stationName}">SPECTRE-01</strong>
-                                    <span class="badge-tag badge-dark" style="font-size:0.6rem;padding:1px 6px">ACTIVE</span>
+                                    <strong style="font-family:var(--font-mono);font-size:0.8rem;letter-spacing:-0.02em" th:text="${#strings.abbreviate(st.stationName, 22)}">STATION NAME</strong>
+                                    <span class="badge-tag badge-dark" style="font-size:0.58rem;padding:1px 5px" th:text="${st.verificationStatus}">VERIFIED</span>
                                 </div>
                                 <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary);margin-top:2px">
                                     <span th:text="${st.distanceKm > 0 ? st.distanceKm + ' km' : '2.7 km'}">2.7 km</span> • 
-                                    <span>384°</span> • 
-                                    <span th:text="${st.availableChargers} + '/' + ${st.totalChargers} + ' Free'">3/4 Free</span>
+                                    <span th:text="${st.city != null ? st.city : st.location}">Noida</span> • 
+                                    <span th:text="${st.availableChargers} + '/' + ${st.totalChargers} + ' Free'">2/4 Free</span>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <span class="badge-tag badge-outline" style="font-family:var(--font-mono);font-size:0.75rem;font-weight:800" th:text="'₹ ' + ${st.minPricePerKwh}">
-                                150 kW
+                            <span class="badge-tag badge-outline" style="font-family:var(--font-mono);font-size:0.75rem;font-weight:800" th:text="${st.powerKw > 0 ? st.powerKw + ' kW' : '60 kW'}">
+                                60 kW
                             </span>
                         </div>
                     </div>
@@ -128,42 +157,42 @@
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
                     <div>
                         <div style="display:flex;align-items:center;gap:6px">
-                            <h4 class="font-display" style="font-size:1.15rem" id="inspName" th:text="${stations[0].stationName}">
-                                SPECTRE-01
+                            <h4 class="font-display" style="font-size:1.1rem" id="inspName" th:text="${stations[0].stationName}">
+                                STATION TARGET
                             </h4>
-                            <span class="badge-tag badge-dark" style="font-size:0.65rem" id="inspRef">TRK-7082</span>
+                            <span class="badge-tag badge-dark" style="font-size:0.65rem" id="inspRef" th:text="'REF: ST-' + ${stations[0].stationId}">REF: ST-1</span>
                         </div>
                         <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary);margin-top:2px" id="inspClass">
-                            Classification: tactical-fast-hub • CCS2 & Type-2 Dual Bus
+                            Operator: <span th:text="${stations[0].operatorName}">Smart EV</span> • Region: <span th:text="${stations[0].city}">Noida</span> • <span th:text="${stations[0].address}">Address</span>
                         </div>
                     </div>
-                    <span class="badge-tag badge-lime" id="inspStatusBadge">AVAILABLE</span>
+                    <span class="badge-tag badge-lime" id="inspStatusBadge" th:text="${stations[0].availableChargers > 0 ? 'AVAILABLE' : 'BUSY'}">AVAILABLE</span>
                 </div>
 
                 <!-- 6 Telemetry Sensor Boxes Grid (2x3 Exact Match) -->
                 <div class="inspector-grid">
                     <div class="inspector-box">
-                        <div class="inspector-box-label">📐 HEADING / BUS</div>
-                        <div class="inspector-box-val" id="inspHeading">228° / DC</div>
+                        <div class="inspector-box-label">📐 DISTANCE / HEADING</div>
+                        <div class="inspector-box-val" id="inspHeading">2.4 km • WGS84</div>
                     </div>
                     <div class="inspector-box">
-                        <div class="inspector-box-label">⚡ MAX DISPENSE</div>
-                        <div class="inspector-box-val" id="inspSpeed">150 kW</div>
+                        <div class="inspector-box-label">⚡ MAX SPEED & POWER</div>
+                        <div class="inspector-box-val" id="inspSpeed" th:text="${stations[0].powerKw > 0 ? stations[0].powerKw + ' kW' : '60 kW'}">150 kW</div>
                     </div>
                     <div class="inspector-box">
-                        <div class="inspector-box-label">📶 RF FREQ / GRID</div>
-                        <div class="inspector-box-val">50.02 Hz</div>
+                        <div class="inspector-box-label">🔌 CONNECTORS</div>
+                        <div class="inspector-box-val" id="inspFreq" style="font-size:0.75rem" th:text="${stations[0].connectorTypes != null ? stations[0].connectorTypes : 'CCS-2, Type 2'}">CCS-2, Type 2</div>
                     </div>
                     <div class="inspector-box">
                         <div class="inspector-box-label">💰 UNIT TARIFF</div>
-                        <div class="inspector-box-val" id="inspTariff" th:text="'₹ ' + ${stations[0].minPricePerKwh} + '/kWh'">₹ 12.0/kWh</div>
+                        <div class="inspector-box-val" id="inspTariff" th:text="'₹ ' + ${stations[0].minPricePerKwh} + '/kWh'">₹ 14.5/kWh</div>
                     </div>
                     <div class="inspector-box">
                         <div class="inspector-box-label">🔋 BAYS FREE</div>
-                        <div class="inspector-box-val" id="inspAvail" th:text="${stations[0].availableChargers} + ' / ' + ${stations[0].totalChargers}">3 / 4</div>
+                        <div class="inspector-box-val" id="inspAvail" th:text="${stations[0].availableChargers} + ' / ' + ${stations[0].totalChargers} + ' Free'">2 / 4 Free</div>
                     </div>
                     <div class="inspector-box">
-                        <div class="inspector-box-label">⏱ ETA / WAIT</div>
+                        <div class="inspector-box-label">⏱ EST. WAIT TIME</div>
                         <div class="inspector-box-val" id="inspWait" th:text="${stations[0].estimatedWaitingMinutes} + ' min'">0 min</div>
                     </div>
                 </div>
@@ -172,28 +201,25 @@
                 <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary);margin-bottom:12px;border-top:1px dashed var(--border-subtle);padding-top:8px">
                     <div style="display:flex;justify-content:space-between;margin-bottom:2px">
                         <span>Ingress Sector:</span>
-                        <strong style="color:var(--pitch-black)">NORTH-EAST CORRIDOR</strong>
+                        <strong style="color:var(--pitch-black)" id="inspSector" th:text="${stations[0].sector != null ? #strings.toUpperCase(stations[0].sector) : 'CENTRAL NCR'}">KNOWLEDGE PARK</strong>
                     </div>
                     <div style="display:flex;justify-content:space-between">
-                        <span>Last Telemetry Sync:</span>
-                        <strong style="color:var(--pitch-black)">00:00:39 IST</strong>
+                        <span>Data Provenance:</span>
+                        <strong style="color:var(--pitch-black)" id="inspSource" th:text="${stations[0].dataSource != null ? stations[0].dataSource + ' (' + stations[0].verificationStatus + ')' : 'INTERNAL (VERIFIED)'}">INTERNAL (VERIFIED)</strong>
                     </div>
                 </div>
 
-                <!-- IFF Status Override Pills -->
-                <div style="margin-bottom:14px">
-                    <div style="font-family:var(--font-mono);font-size:0.65rem;font-weight:800;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase">
-                        IFF OVERRIDE PROTOCOL:
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:6px">
-                        <button type="button" class="btn-pop btn-sm btn-yellow" style="font-size:0.68rem;padding:4px">HOSTILE</button>
-                        <button type="button" class="btn-pop btn-sm btn-white" style="font-size:0.68rem;padding:4px">FRIENDLY</button>
-                        <button type="button" class="btn-pop btn-sm btn-white" style="font-size:0.68rem;padding:4px">UNKNOWN</button>
-                        <button type="button" class="btn-pop btn-sm btn-white" style="font-size:0.68rem;padding:4px">NEUTRAL</button>
-                    </div>
+                <!-- Action Button Cluster -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                    <a th:href="@{/stations/{id}(id=${stations[0].stationId})}" id="inspDetailsBtn" class="btn-pop btn-sm btn-white">
+                        📑 Full Dossier
+                    </a>
+                    <a th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${stations[0].latitude} + ',' + ${stations[0].longitude}"
+                       target="_blank" id="inspDirectionsBtn" class="btn-pop btn-sm btn-lime">
+                        🧭 Google Directions ↗
+                    </a>
                 </div>
 
-                <!-- Action Button -->
                 <a th:href="@{/user/book(stationId=${stations[0].stationId})}" id="inspBookBtn" class="btn-pop btn-yellow" style="width:100%;box-shadow:3px 3px 0px #0d0d0d;padding:10px">
                     ⚡ RESERVE CHARGING BAY NOW →
                 </a>
@@ -208,6 +234,7 @@
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 
 <script th:inline="javascript">
+    /*<![CDATA[*/
     const initialStations = /*[[${stations}]]*/ [];
     
     document.addEventListener('DOMContentLoaded', () => {
@@ -216,33 +243,7 @@
             zoom: 11
         });
     });
-
-    function selectRadarTarget(el) {
-        document.querySelectorAll('.radar-target-row').forEach(r => r.classList.remove('selected'));
-        el.classList.add('selected');
-
-        const name = el.getAttribute('data-name');
-        const loc = el.getAttribute('data-loc');
-        const avail = el.getAttribute('data-avail');
-        const tot = el.getAttribute('data-tot');
-        const price = el.getAttribute('data-price');
-        const wait = el.getAttribute('data-wait');
-        const id = el.getAttribute('data-id');
-        const lat = el.getAttribute('data-lat');
-        const lon = el.getAttribute('data-lon');
-
-        document.getElementById('inspName').textContent = name;
-        document.getElementById('inspRef').textContent = 'ST-' + id;
-        document.getElementById('inspClass').textContent = `Classification: ${loc} • Real-time Telemetry Active`;
-        document.getElementById('inspTariff').textContent = `₹ ${price}/kWh`;
-        document.getElementById('inspAvail').textContent = `${avail} / ${tot}`;
-        document.getElementById('inspWait').textContent = `${wait} min`;
-        document.getElementById('inspBookBtn').href = `/user/book?stationId=${id}`;
-
-        if (window.SmartEvMap) {
-            window.SmartEvMap.selectStation(id);
-        }
-    }
+    /*]]>*/
 </script>
 
 </body>

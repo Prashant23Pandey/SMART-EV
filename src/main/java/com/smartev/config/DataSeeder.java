@@ -38,11 +38,13 @@ public class DataSeeder implements ApplicationRunner {
     private final ChargerService chargerService;
     private final ReviewService reviewService;
     private final NotificationService notificationService;
+    private final com.smartev.service.StationDiscoveryService stationDiscoveryService;
 
     public DataSeeder(UserRepository userRepository, VehicleRepository vehicleRepository,
                       UserService userService, StationService stationService,
                       ChargerService chargerService, ReviewService reviewService,
-                      NotificationService notificationService) {
+                      NotificationService notificationService,
+                      com.smartev.service.StationDiscoveryService stationDiscoveryService) {
         this.userRepository = userRepository;
         this.vehicleRepository = vehicleRepository;
         this.userService = userService;
@@ -50,6 +52,7 @@ public class DataSeeder implements ApplicationRunner {
         this.chargerService = chargerService;
         this.reviewService = reviewService;
         this.notificationService = notificationService;
+        this.stationDiscoveryService = stationDiscoveryService;
     }
 
     @Override
@@ -69,12 +72,18 @@ public class DataSeeder implements ApplicationRunner {
         vehicleRepository.save(new Vehicle(rahul.getUserId(), "TS09EV9999", "Ola S1 Pro Gen 2", 4.0, "Bike", "Type 2", 85.0, 3.8));
         vehicleRepository.save(new Vehicle(priya.getUserId(), "KA01EV5678", "MG ZS EV Long Range", 50.3, "Car", "CCS-2", 45.0, 16.5));
 
-        // ---- Station 1: NIET Smart EV Charging Station — Noida ----------
+        // ---- Station 1: NIET Smart EV Charging Station — Greater Noida ----------
         ChargingStation s1 = stationService.create("NIET Smart EV Charging Station",
-                "Noida", "Plot 19, Knowledge Park II, Greater Noida", "0120-4567890",
+                "Greater Noida", "Plot 19, Knowledge Park II, Greater Noida", "0120-4567890",
                 LocalTime.of(7, 0), LocalTime.of(23, 0), StationStatus.AVAILABLE,
                 28.4635, 77.4915, 4.8, "Cafeteria, Campus WiFi, Student Lounge, Restrooms",
                 "Educational corridor discount • 15 min grace period");
+        s1.setCity("Greater Noida");
+        s1.setSector("Knowledge Park");
+        s1.setLocality("Knowledge Park II");
+        s1.setOperatorName("Smart EV / NIET Campus");
+        stationService.update(s1);
+
         chargerService.create(s1.getStationId(), "AC-01", ChargerType.AC, 7.4, 11.0, ChargerStatus.AVAILABLE, "Type 2");
         chargerService.create(s1.getStationId(), "AC-02", ChargerType.AC, 11.0, 12.0, ChargerStatus.AVAILABLE, "Type 2");
         chargerService.create(s1.getStationId(), "DC-01", ChargerType.DC_FAST, 50.0, 14.5, ChargerStatus.AVAILABLE, "CCS-2");
@@ -86,6 +95,12 @@ public class DataSeeder implements ApplicationRunner {
                 LocalTime.of(6, 0), LocalTime.of(23, 59), StationStatus.AVAILABLE,
                 28.6315, 77.2167, 4.9, "Solar Canopy, Premium EV Lounge, Fast Food, 24/7 Security",
                 "Off-peak solar credit available • Validated parking");
+        s2.setCity("Delhi");
+        s2.setSector("Central Delhi");
+        s2.setLocality("Connaught Place");
+        s2.setOperatorName("GreenHub / NDMC");
+        stationService.update(s2);
+
         chargerService.create(s2.getStationId(), "AC-01", ChargerType.AC, 7.4, 11.5, ChargerStatus.AVAILABLE, "Type 2");
         chargerService.create(s2.getStationId(), "DC-01", ChargerType.DC_FAST, 60.0, 15.0, ChargerStatus.AVAILABLE, "CCS-2");
         chargerService.create(s2.getStationId(), "DC-02", ChargerType.DC_RAPID, 150.0, 19.5, ChargerStatus.AVAILABLE, "CCS-2");
@@ -96,6 +111,12 @@ public class DataSeeder implements ApplicationRunner {
                 LocalTime.of(7, 0), LocalTime.of(22, 0), StationStatus.BUSY,
                 28.4695, 77.0655, 4.6, "Coffee Shop, Shaded Bays, Tire Air & Water",
                 "Commercial fleet accepted • Instant slot reservation");
+        s3.setCity("Gurugram");
+        s3.setSector("Sector 29");
+        s3.setLocality("Leisure Valley");
+        s3.setOperatorName("VoltWay Mobility");
+        stationService.update(s3);
+
         chargerService.create(s3.getStationId(), "DC-01", ChargerType.DC_FAST, 50.0, 15.5, ChargerStatus.OCCUPIED, "CCS-2");
         chargerService.create(s3.getStationId(), "DC-02", ChargerType.DC_RAPID, 120.0, 19.0, ChargerStatus.OCCUPIED, "CCS-2");
 
@@ -105,6 +126,12 @@ public class DataSeeder implements ApplicationRunner {
                 LocalTime.of(0, 0), LocalTime.of(23, 59), StationStatus.AVAILABLE,
                 28.5562, 77.1200, 4.9, "Airport Transfer Lounge, 24/7 Dining, Ultra-fast Bays",
                 "Dynamic green power grid • High turnover corridor");
+        s4.setCity("Delhi");
+        s4.setSector("IGI Airport");
+        s4.setLocality("Aerocity");
+        s4.setOperatorName("EcoCharge Infrastructure");
+        stationService.update(s4);
+
         chargerService.create(s4.getStationId(), "DC-01", ChargerType.DC_RAPID, 150.0, 20.0, ChargerStatus.AVAILABLE, "CCS-2");
         chargerService.create(s4.getStationId(), "DC-02", ChargerType.DC_RAPID, 180.0, 22.0, ChargerStatus.AVAILABLE, "CCS-2");
 
@@ -114,17 +141,32 @@ public class DataSeeder implements ApplicationRunner {
                 LocalTime.of(6, 30), LocalTime.of(23, 0), StationStatus.AVAILABLE,
                 28.6280, 77.3649, 4.7, "Metro Connectivity, ATM, Convenience Store",
                 "Commuter discount between 11 AM - 4 PM");
+        s5.setCity("Noida");
+        s5.setSector("Sector 62");
+        s5.setLocality("Electronic City");
+        s5.setOperatorName("CyberGrid Networks");
+        stationService.update(s5);
+
         chargerService.create(s5.getStationId(), "AC-01", ChargerType.AC, 11.0, 11.0, ChargerStatus.AVAILABLE, "Type 2");
         chargerService.create(s5.getStationId(), "DC-01", ChargerType.DC_FAST, 60.0, 15.0, ChargerStatus.AVAILABLE, "CCS-2");
 
         // ---- Station 6: Highway Expressway Hub — Manesar -----------------
         ChargingStation s6 = stationService.create("Highway SuperCharge Hub",
-                "Manesar", "KM 44, Delhi-Jaipur NH48 Expressway, Manesar", "0124-4455667",
+                "Gurugram", "KM 44, Delhi-Jaipur NH48 Expressway, Manesar", "0124-4455667",
                 LocalTime.of(0, 0), LocalTime.of(23, 59), StationStatus.AVAILABLE,
                 28.3588, 76.9405, 4.8, "Highway Food Court, Truck/Bus Bays, Rest Area",
                 "Long-distance intercity corridor • 24/7 emergency support");
+        s6.setCity("Gurugram");
+        s6.setSector("NH48 Expressway");
+        s6.setLocality("Manesar");
+        s6.setOperatorName("Highway SuperCharge");
+        stationService.update(s6);
+
         chargerService.create(s6.getStationId(), "DC-01", ChargerType.DC_RAPID, 120.0, 18.0, ChargerStatus.AVAILABLE, "CCS-2");
         chargerService.create(s6.getStationId(), "DC-02", ChargerType.DC_RAPID, 150.0, 19.5, ChargerStatus.AVAILABLE, "CCS-2");
+
+        // ---- Seed Candidate Stations Across All 6 NCR Regions -----------
+        stationDiscoveryService.syncNcrStations();
 
         // ---- Reviews ----------------------------------------------------
         reviewService.addReview(s1.getStationId(), rahul.getUserId(), "Rahul Sharma", 5, "Excellent charging speed! The 50kW DC fast charger took my Nexon EV from 20% to 80% in 45 minutes.");

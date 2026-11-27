@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Station Grid Management | Smart EV Admin')}"></head>
+<head th:replace="~{fragments/layout :: head('Delhi NCR Station Intelligence | Smart EV Admin')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar('stations-m')}"></nav>
 <div th:replace="~{fragments/layout :: flash}"></div>
@@ -11,17 +11,95 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
             <div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                    <span class="badge-tag badge-green">GEOSPATIAL GRID</span>
-                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">NODE REPOSITORIES & CORRIDOR ROUTING</span>
+                    <span class="badge-tag badge-green">DELHI NCR EV INFRASTRUCTURE</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">DISCOVERY, VERIFICATION & TACTICAL GEOSPATIAL REGISTRY</span>
                 </div>
                 <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
-                    STATION GRID DIRECTORY
+                    DELHI NCR CHARGING STATION MANAGEMENT
                 </h1>
             </div>
-            <div style="display:flex;gap:8px">
-                <a th:href="@{/map}" class="btn btn-outline btn-sm">
-                    🗺️ OPEN LIVE MAP
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <form method="post" th:action="@{/admin/stations/sync}">
+                    <button type="submit" class="btn-pop btn-sm btn-yellow" style="cursor:pointer">
+                        ⚡ SYNC DELHI NCR STATIONS
+                    </button>
+                </form>
+                <a th:href="@{/map}" class="btn-pop btn-sm btn-lime">
+                    🗺️ OPEN LIVE MAP ↗
                 </a>
+            </div>
+        </div>
+
+        <!-- 6 Regional Stat Grid Row -->
+        <div class="tactical-stat-grid" style="grid-template-columns:repeat(7, 1fr);margin-bottom:20px">
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">01</span>
+                    <span class="badge-tag badge-dark">TOTAL</span>
+                </div>
+                <div class="stat-label">NCR STATIONS</div>
+                <div class="stat-value" th:text="${totalStations}">46</div>
+                <div class="stat-subtext">All regions combined</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">02</span>
+                    <span class="badge-tag badge-green">DELHI</span>
+                </div>
+                <div class="stat-label">CENTRAL/SOUTH</div>
+                <div class="stat-value" th:text="${delhiCount}">13</div>
+                <div class="stat-subtext">Dwarka, Aerocity, CP</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">03</span>
+                    <span class="badge-tag badge-green">NOIDA</span>
+                </div>
+                <div class="stat-label">EXP. SECTORS</div>
+                <div class="stat-value" th:text="${noidaCount}">11</div>
+                <div class="stat-subtext">Sec 18, 62, 132, 135</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">04</span>
+                    <span class="badge-tag badge-green">GR. NOIDA</span>
+                </div>
+                <div class="stat-label">KNOWLEDGE PARK</div>
+                <div class="stat-value" th:text="${greaterNoidaCount}">7</div>
+                <div class="stat-subtext">Pari Chowk, Alpha, Beta</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">05</span>
+                    <span class="badge-tag badge-green">GURUGRAM</span>
+                </div>
+                <div class="stat-label">CYBER CORRIDOR</div>
+                <div class="stat-value" th:text="${gurugramCount}">10</div>
+                <div class="stat-subtext">Cyber City, Golf Course</div>
+            </div>
+
+            <div class="tactical-stat-card">
+                <div class="stat-header">
+                    <span class="stat-index">06</span>
+                    <span class="badge-tag badge-green">GHAZIABAD</span>
+                </div>
+                <div class="stat-label">MEERUT EXPWY</div>
+                <div class="stat-value" th:text="${ghaziabadCount}">6</div>
+                <div class="stat-subtext">Indirapuram, Raj Nagar</div>
+            </div>
+
+            <div class="tactical-stat-card" style="border:2px solid #0d0d0d;background:#fff8db">
+                <div class="stat-header">
+                    <span class="stat-index">07</span>
+                    <span class="badge-tag badge-yellow">FARIDABAD</span>
+                </div>
+                <div class="stat-label">MATHURA ROAD</div>
+                <div class="stat-value" th:text="${faridabadCount}">5</div>
+                <div class="stat-subtext" th:text="'Unverified: ' + ${unverifiedCount}">Unverified: 2</div>
             </div>
         </div>
 
@@ -29,121 +107,284 @@
             <aside th:replace="~{fragments/admin-sidebar :: sidebar('stations')}"></aside>
 
             <div style="display:flex;flex-direction:column;gap:20px">
+                
+                <!-- Regional Filter Pills Navigation -->
+                <div class="pop-card" style="padding:12px 18px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                            <span style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700">FILTER REGION:</span>
+                            <a th:href="@{/admin/stations}" class="btn-pop btn-sm" th:classappend="${selectedCity == null && selectedVerification == null} ? 'btn-black' : 'btn-white'">All NCR (<span th:text="${totalStations}">46</span>)</a>
+                            <a th:href="@{/admin/stations(city='Delhi')}" class="btn-pop btn-sm" th:classappend="${selectedCity == 'Delhi'} ? 'btn-black' : 'btn-white'">Delhi (<span th:text="${delhiCount}">13</span>)</a>
+                            <a th:href="@{/admin/stations(city='Noida')}" class="btn-pop btn-sm" th:classappend="${selectedCity == 'Noida'} ? 'btn-black' : 'btn-white'">Noida (<span th:text="${noidaCount}">11</span>)</a>
+                            <a th:href="@{/admin/stations(city='Greater Noida')}" class="btn-pop btn-sm" th:classappend="${selectedCity == 'Greater Noida'} ? 'btn-black' : 'btn-white'">Gr. Noida (<span th:text="${greaterNoidaCount}">7</span>)</a>
+                            <a th:href="@{/admin/stations(city='Gurugram')}" class="btn-pop btn-sm" th:classappend="${selectedCity == 'Gurugram'} ? 'btn-black' : 'btn-white'">Gurugram (<span th:text="${gurugramCount}">10</span>)</a>
+                            <a th:href="@{/admin/stations(city='Ghaziabad')}" class="btn-pop btn-sm" th:classappend="${selectedCity == 'Ghaziabad'} ? 'btn-black' : 'btn-white'">Ghaziabad (<span th:text="${ghaziabadCount}">6</span>)</a>
+                            <a th:href="@{/admin/stations(city='Faridabad')}" class="btn-pop btn-sm" th:classappend="${selectedCity == 'Faridabad'} ? 'btn-black' : 'btn-white'">Faridabad (<span th:text="${faridabadCount}">5</span>)</a>
+                        </div>
+
+                        <div>
+                            <a th:href="@{/admin/stations(verification='NEEDS_VERIFICATION')}" class="btn-pop btn-sm btn-yellow" th:classappend="${selectedVerification == 'NEEDS_VERIFICATION'} ? 'btn-black' : ''">
+                                ⚠️ Needs Verification (<span th:text="${unverifiedCount}">2</span>)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Add Station Panel -->
-                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
-                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
-                            REGISTER NEW CHARGING STATION
+                <div class="pop-card" style="padding:22px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1.5px solid var(--border-dark);padding-bottom:10px">
+                        <div>
+                            <h3 class="font-display" style="font-size:1.15rem">Provision New EV Charging Station</h3>
+                            <p style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary)">Accredited WGS84 coordinates & multi-standard connector setup</p>
                         </div>
                         <span class="badge-tag badge-dark">NODE PROVISIONING</span>
                     </div>
 
-                    <form method="post" th:action="@{/admin/stations/add}" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:16px">
+                    <form method="post" th:action="@{/admin/stations/add}" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px">
                         <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">STATION NAME</label>
-                            <input type="text" name="stationName" required placeholder="NIET Smart EV Charging Station" class="tactical-input" style="width:100%">
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">STATION NAME *</label>
+                            <input type="text" name="stationName" required placeholder="e.g. Statiq Cyber Hub Express" class="tactical-input" style="width:100%">
                         </div>
                         <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">LOCATION / REGION</label>
-                            <input type="text" name="location" required placeholder="Noida" class="tactical-input" style="width:100%">
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">OPERATOR NAME</label>
+                            <input type="text" name="operatorName" placeholder="e.g. Statiq, Tata Power, Jio-bp" value="Smart EV Network" class="tactical-input" style="width:100%">
                         </div>
                         <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">ADDRESS (LINE)</label>
-                            <input type="text" name="address" placeholder="Plot 19, Knowledge Park II" class="tactical-input" style="width:100%">
-                        </div>
-                        <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">CONTACT NUMBER</label>
-                            <input type="text" name="contactNumber" placeholder="+91 120 4567890" class="tactical-input" style="width:100%">
-                        </div>
-                        <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">OPERATIONAL STATUS</label>
-                            <select name="status" class="tactical-input" style="width:100%">
-                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}">AVAILABLE</option>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">CITY / REGION *</label>
+                            <select name="city" class="tactical-input" style="width:100%" required>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Noida">Noida</option>
+                                <option value="Greater Noida">Greater Noida</option>
+                                <option value="Gurugram">Gurugram</option>
+                                <option value="Ghaziabad">Ghaziabad</option>
+                                <option value="Faridabad">Faridabad</option>
                             </select>
+                            <input type="hidden" name="location" value="Delhi NCR">
                         </div>
                         <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">OPERATING HOURS (OPEN - CLOSE)</label>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                                <input type="time" name="openingTime" value="06:00" class="tactical-input">
-                                <input type="time" name="closingTime" value="23:00" class="tactical-input">
-                            </div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">SECTOR / AREA</label>
+                            <input type="text" name="sector" placeholder="e.g. Sector 62, Cyber City" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">LOCALITY</label>
+                            <input type="text" name="locality" placeholder="e.g. Connaught Place, Pari Chowk" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">FULL ADDRESS *</label>
+                            <input type="text" name="address" placeholder="Complete street address" class="tactical-input" style="width:100%" required>
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">LATITUDE (WGS84) *</label>
+                            <input type="number" step="0.000001" name="latitude" value="28.5355" class="tactical-input" style="width:100%" required>
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">LONGITUDE (WGS84) *</label>
+                            <input type="number" step="0.000001" name="longitude" value="77.3910" class="tactical-input" style="width:100%" required>
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">TOTAL CHARGERS *</label>
+                            <input type="number" name="totalChargers" value="4" min="1" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">CONNECTOR STANDARDS</label>
+                            <input type="text" name="connectorTypes" value="CCS-2, Type 2" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">MAX POWER (kW)</label>
+                            <input type="number" name="powerKw" value="60.0" step="1" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">TARIFF (₹/kWh)</label>
+                            <input type="number" name="pricePerKwh" value="15.0" step="0.5" class="tactical-input" style="width:100%">
+                        </div>
+                        <div>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;margin-bottom:4px">VERIFICATION STATUS</label>
+                            <select name="verificationStatus" class="tactical-input" style="width:100%">
+                                <option value="VERIFIED">VERIFIED</option>
+                                <option value="NEEDS_VERIFICATION">NEEDS_VERIFICATION</option>
+                            </select>
                         </div>
 
                         <div style="grid-column:1 / -1;margin-top:6px">
-                            <button class="btn btn-primary-tactical" type="submit">
-                                🏢 COMMENCE STATION REGISTRATION
+                            <button class="btn-pop btn-yellow" type="submit" style="width:100%">
+                                ⚡ REGISTER NEW NCR CHARGING NODE →
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Existing Stations List -->
-                <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
-                        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
-                            DEPLOYED STATION NODES (<span th:text="${#lists.size(stations)}">0</span>)
+                <!-- Existing Stations Directory -->
+                <div class="pop-card" style="padding:22px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1.5px solid var(--border-dark);padding-bottom:10px">
+                        <div>
+                            <h3 class="font-display" style="font-size:1.15rem">
+                                Registered NCR Stations (<span th:text="${#lists.size(stations)}">0</span>)
+                            </h3>
+                            <p style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary)">Transactional updates, verification approval & coordinate corrections</p>
                         </div>
-                        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
-                            TRANSACTIONAL EDITING & GPS COORD
-                        </span>
+                        <span class="badge-tag badge-dark">TRANSACTIONAL JDBC</span>
                     </div>
 
-                    <div style="display:flex;flex-direction:column;gap:16px">
-                        <div th:each="st : ${stations}" style="background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:18px">
-                            <form method="post" th:action="@{/admin/stations/update/{id}(id=${st.stationId})}" style="display:grid;grid-template-columns:repeat(4, 1fr);gap:12px">
+                    <div style="display:flex;flex-direction:column;gap:14px">
+                        <div th:each="st : ${stations}" class="pop-card"
+                             th:style="${st.verificationStatus == 'NEEDS_VERIFICATION'} ? 'background:#fffbeb;border:2px solid #d97706;padding:16px' : 'background:#ffffff;padding:16px'">
+                            
+                            <!-- Header line with verification badge & approval buttons -->
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px">
                                 <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">NAME</label>
+                                    <div style="display:flex;align-items:center;gap:8px">
+                                        <strong style="font-family:var(--font-heading);font-size:1.05rem" th:text="${st.stationName}">NIET Smart EV</strong>
+                                        <span class="badge-tag" th:classappend="${st.verificationStatus == 'VERIFIED'} ? 'badge-green' : 'badge-yellow'"
+                                              th:text="${st.verificationStatus}">VERIFIED</span>
+                                        <span class="badge-tag badge-dark" th:text="'SOURCE: ' + ${st.dataSource}">INTERNAL</span>
+                                    </div>
+                                    <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);margin-top:2px">
+                                        📍 <span th:text="${st.address}">Address</span> • City: <strong th:text="${st.city}">Noida</strong> • Sector: <span th:text="${st.sector}">Sec 62</span> • Operator: <span th:text="${st.operatorName}">Statiq</span>
+                                    </div>
+                                </div>
+
+                                <div style="display:flex;gap:6px;align-items:center">
+                                    <form th:if="${st.verificationStatus == 'NEEDS_VERIFICATION'}" method="post" th:action="@{/admin/stations/verify/{id}(id=${st.stationId})}">
+                                        <button type="submit" class="btn-pop btn-sm btn-lime" style="padding:4px 10px;font-size:0.72rem">
+                                            ✓ Approve & Verify
+                                        </button>
+                                    </form>
+                                    <form th:if="${st.verificationStatus == 'NEEDS_VERIFICATION'}" method="post" th:action="@{/admin/stations/reject/{id}(id=${st.stationId})}">
+                                        <button type="submit" class="btn-pop btn-sm btn-white" style="padding:4px 10px;font-size:0.72rem;color:#b91c1c">
+                                            ✕ Reject
+                                        </button>
+                                    </form>
+                                    <form method="post" th:action="@{/admin/stations/delete/{id}(id=${st.stationId})}" onsubmit="return confirm('Permanently remove this station?')">
+                                        <button class="btn-pop btn-sm btn-white" style="padding:4px 10px;font-size:0.72rem;color:#b91c1c" type="submit">
+                                            ✕ Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Inline Edit Form -->
+                            <form method="post" th:action="@{/admin/stations/update/{id}(id=${st.stationId})}" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-top:10px">
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">NAME</label>
                                     <input type="text" name="stationName" th:value="${st.stationName}" required class="tactical-input" style="width:100%">
                                 </div>
                                 <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">LOCATION</label>
-                                    <input type="text" name="location" th:value="${st.location}" class="tactical-input" style="width:100%">
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">OPERATOR</label>
+                                    <input type="text" name="operatorName" th:value="${st.operatorName}" class="tactical-input" style="width:100%">
                                 </div>
                                 <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">ADDRESS</label>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">CITY</label>
+                                    <select name="city" class="tactical-input" style="width:100%">
+                                        <option value="Delhi" th:selected="${st.city == 'Delhi'}">Delhi</option>
+                                        <option value="Noida" th:selected="${st.city == 'Noida'}">Noida</option>
+                                        <option value="Greater Noida" th:selected="${st.city == 'Greater Noida'}">Greater Noida</option>
+                                        <option value="Gurugram" th:selected="${st.city == 'Gurugram'}">Gurugram</option>
+                                        <option value="Ghaziabad" th:selected="${st.city == 'Ghaziabad'}">Ghaziabad</option>
+                                        <option value="Faridabad" th:selected="${st.city == 'Faridabad'}">Faridabad</option>
+                                    </select>
+                                    <input type="hidden" name="location" th:value="${st.location}">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">SECTOR / LOCALITY</label>
+                                    <input type="text" name="sector" th:value="${st.sector}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">ADDRESS</label>
                                     <input type="text" name="address" th:value="${st.address}" class="tactical-input" style="width:100%">
                                 </div>
                                 <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">CONTACT</label>
-                                    <input type="text" name="contactNumber" th:value="${st.contactNumber}" class="tactical-input" style="width:100%">
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">LATITUDE</label>
+                                    <input type="number" step="0.000001" name="latitude" th:value="${st.latitude}" class="tactical-input" style="width:100%">
                                 </div>
                                 <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">STATUS</label>
-                                    <select name="status" class="tactical-input" style="width:100%">
-                                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}"
-                                                th:selected="${s == st.status}">AVAILABLE</option>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">LONGITUDE</label>
+                                    <input type="number" step="0.000001" name="longitude" th:value="${st.longitude}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">TOTAL BAYS</label>
+                                    <input type="number" name="totalChargers" th:value="${st.totalChargers}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">POWER (kW)</label>
+                                    <input type="number" step="1" name="powerKw" th:value="${st.powerKw}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">PRICE (₹/kWh)</label>
+                                    <input type="number" step="0.5" name="pricePerKwh" th:value="${st.pricePerKwh}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">CONNECTORS</label>
+                                    <input type="text" name="connectorTypes" th:value="${st.connectorTypes}" class="tactical-input" style="width:100%">
+                                </div>
+                                <div>
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">VERIFICATION</label>
+                                    <select name="verificationStatus" class="tactical-input" style="width:100%">
+                                        <option value="VERIFIED" th:selected="${st.verificationStatus == 'VERIFIED'}">VERIFIED</option>
+                                        <option value="NEEDS_VERIFICATION" th:selected="${st.verificationStatus == 'NEEDS_VERIFICATION'}">NEEDS_VERIFICATION</option>
+                                        <option value="REJECTED" th:selected="${st.verificationStatus == 'REJECTED'}">REJECTED</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">OPENS</label>
-                                    <input type="time" name="openingTime" th:value="${st.openingTime}" class="tactical-input" style="width:100%">
+                                    <label style="display:block;font-family:var(--font-mono);font-size:0.68rem;font-weight:700">STATUS</label>
+                                    <select name="status" class="tactical-input" style="width:100%">
+                                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name()}" th:selected="${s == st.status}">AVAILABLE</option>
+                                    </select>
                                 </div>
-                                <div>
-                                    <label style="display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;margin-bottom:4px">CLOSES</label>
-                                    <input type="time" name="closingTime" th:value="${st.closingTime}" class="tactical-input" style="width:100%">
-                                </div>
-                                <div style="display:flex;align-items:flex-end;gap:6px">
-                                    <button class="btn btn-primary-tactical btn-sm" type="submit" style="flex:1">💾 SAVE</button>
+                                <div style="display:flex;align-items:flex-end">
+                                    <button class="btn-pop btn-yellow btn-sm" type="submit" style="width:100%;height:38px">
+                                        💾 SAVE CHANGES
+                                    </button>
                                 </div>
                             </form>
-
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-color);font-family:var(--font-mono);font-size:0.75rem">
-                                <div>
-                                    <span class="badge-tag badge-dark" th:text="${st.totalChargers} + ' CHARGERS'">4 CHARGERS</span>
-                                    <span class="badge-tag badge-green" th:text="${st.availableChargers} + ' FREE'">3 FREE</span>
-                                    <span style="color:var(--text-secondary);margin-left:8px" th:text="'UTILIZATION: ' + ${st.utilization} + '%'">UTILIZATION: 25%</span>
-                                    <span style="color:var(--text-secondary);margin-left:8px">GPS: <code th:text="${st.latitude} + ', ' + ${st.longitude}">28.4616, 77.4975</code></span>
-                                </div>
-                                <form method="post" th:action="@{/admin/stations/delete/{id}(id=${st.stationId})}"
-                                      onsubmit="return confirm('Permanently remove this station and all attached chargers?')">
-                                    <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:4px 8px;cursor:pointer" type="submit">
-                                        ✕ DELETE STATION
-                                    </button>
-                                </form>
-                            </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Recent Discovery Sync Logs Table -->
+                <div class="pop-card" style="padding:22px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1.5px solid var(--border-dark);padding-bottom:8px">
+                        <div>
+                            <h3 class="font-display" style="font-size:1.1rem">Discovery & Sync Audit History</h3>
+                            <p style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary)">Provenance log of automated NCR geospatial ingestion</p>
+                        </div>
+                        <span class="badge-tag badge-dark">AUDIT LOG</span>
+                    </div>
+
+                    <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                        <table class="tactical-table">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>Source</th>
+                                    <th>Status</th>
+                                    <th>Fetched</th>
+                                    <th>Imported</th>
+                                    <th>Duplicates Removed</th>
+                                    <th>Details</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="l : ${syncLogs}">
+                                    <td style="font-family:var(--font-mono);font-weight:700" th:text="'#' + ${l.logId}">#1</td>
+                                    <td th:text="${l.syncSource}">DELHI_NCR_CURATED</td>
+                                    <td><span class="badge-tag badge-green" th:text="${l.status}">SUCCESS</span></td>
+                                    <td style="font-family:var(--font-mono)" th:text="${l.recordsFetched}">46</td>
+                                    <td style="font-family:var(--font-mono);font-weight:700;color:var(--green-dark)" th:text="${l.recordsImported}">44</td>
+                                    <td style="font-family:var(--font-mono);color:#991b1b" th:text="${l.duplicatesSkipped}">2</td>
+                                    <td style="font-family:var(--font-mono);font-size:0.72rem" th:text="${l.details}">Sync completed successfully.</td>
+                                    <td style="font-family:var(--font-mono);font-size:0.72rem" th:text="${#temporals.format(l.createdAt, 'yyyy-MM-dd HH:mm:ss')}">2026-11-28</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(syncLogs)}">
+                                    <td colspan="8" style="text-align:center;padding:16px;color:var(--text-muted);font-family:var(--font-mono)">
+                                        No synchronization runs recorded yet. Click "SYNC DELHI NCR STATIONS" to trigger initial ingest.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>

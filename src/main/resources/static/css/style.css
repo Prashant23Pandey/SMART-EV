@@ -1076,6 +1076,94 @@ code, pre, .font-mono {
 }
 
 /* ==========================================================================
+   DELHI NCR EV MAP MARKERS & CLUSTER STYLING (PART 7 & PART 10)
+   ========================================================================== */
+.ev-map-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #ffffff;
+    border: 1.5px solid #0d0d0d;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    box-shadow: 2px 2px 0px #0d0d0d;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ev-map-pin:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 3.5px 3.5px 0px #0d0d0d;
+    z-index: 9999 !important;
+}
+.ev-map-pin.pin-green { background: #70ff00; color: #0d0d0d; }
+.ev-map-pin.pin-orange { background: #fb923c; color: #0d0d0d; }
+.ev-map-pin.pin-red { background: #ef4444; color: #ffffff; }
+.ev-map-pin.pin-grey { background: #9ca3af; color: #1f2937; }
+.ev-map-pin.pin-yellow { background: #fde047; color: #0d0d0d; border-style: dashed; }
+.ev-map-pin.pin-user {
+    background: #38bdf8;
+    color: #0d0d0d;
+    border-radius: 9999px;
+    padding: 5px 12px;
+    animation: userPulse 2s infinite;
+}
+@keyframes userPulse {
+    0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7), 2.5px 2.5px 0px #0d0d0d; }
+    70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0), 2.5px 2.5px 0px #0d0d0d; }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 2.5px 2.5px 0px #0d0d0d; }
+}
+
+.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+    background-color: rgba(255, 199, 0, 0.7) !important;
+    border: 2px solid #0d0d0d !important;
+    box-shadow: 2.5px 2.5px 0px #0d0d0d !important;
+    border-radius: 50% !important;
+    font-family: var(--font-display) !important;
+    font-weight: 800 !important;
+    color: #0d0d0d !important;
+}
+.marker-cluster div {
+    background-color: #ffc700 !important;
+    color: #0d0d0d !important;
+    font-family: var(--font-display) !important;
+    font-weight: 800 !important;
+    border-radius: 50% !important;
+}
+
+/* Autocomplete Search Dropdown */
+.search-suggest-box {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 2px solid #0d0d0d;
+    border-radius: 10px;
+    box-shadow: 3.5px 3.5px 0px #0d0d0d;
+    z-index: 99999;
+    margin-top: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+    display: none;
+}
+.search-suggest-item {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2e2dc;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.search-suggest-item:hover {
+    background: var(--sunshine-yellow);
+}
+.search-suggest-item:last-child {
+    border-bottom: none;
+}
+
+/* ==========================================================================
    FOOTER (DARKSPOT & AEGIS CONVERGENCE)
    ========================================================================== */
 .footer-tactical {

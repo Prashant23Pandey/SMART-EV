@@ -162,8 +162,13 @@ public class PublicController {
     @ResponseBody
     public ResponseEntity<List<StationCard>> apiStations(@RequestParam(required = false) Double lat,
                                                          @RequestParam(required = false) Double lon,
-                                                         @RequestParam(required = false) String type) {
-        List<StationCard> cards = recommendationService.search(null, type, null, null, null, lat, lon, null);
+                                                         @RequestParam(required = false) Double radius,
+                                                         @RequestParam(required = false) String query,
+                                                         @RequestParam(required = false) String city,
+                                                         @RequestParam(required = false) String type,
+                                                         @RequestParam(required = false) String status,
+                                                         @RequestParam(required = false) String verification) {
+        List<StationCard> cards = recommendationService.search(query, city, type, null, null, status, verification, lat, lon, radius);
         return ResponseEntity.ok(cards);
     }
 

@@ -3,6 +3,7 @@
 --  Tables are dropped & recreated so every start has a clean demo DB.
 -- ===================================================================
 
+DROP TABLE IF EXISTS station_sync_logs;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS waitlist;
@@ -42,20 +43,52 @@ CREATE TABLE vehicles (
 );
 
 CREATE TABLE charging_stations (
-    station_id       INT AUTO_INCREMENT PRIMARY KEY,
-    station_name     VARCHAR(120) NOT NULL,
-    location         VARCHAR(120),
-    address          VARCHAR(200),
-    contact_number   VARCHAR(20),
-    opening_time     TIME,
-    closing_time     TIME,
-    total_chargers   INT DEFAULT 0,
-    status           VARCHAR(20) NOT NULL,            -- AVAILABLE|BUSY|CLOSED|MAINTENANCE
-    latitude         DOUBLE DEFAULT 28.5355,
-    longitude        DOUBLE DEFAULT 77.3910,
-    rating           DOUBLE DEFAULT 4.7,
-    facilities       VARCHAR(255) DEFAULT 'Restroom, Cafe, WiFi, EV Lounge',
-    pricing_notes    VARCHAR(200) DEFAULT 'Transparent tariff • No idle fee for 15 mins'
+    station_id          INT AUTO_INCREMENT PRIMARY KEY,
+    station_name        VARCHAR(140) NOT NULL,
+    operator_name       VARCHAR(100) DEFAULT 'Smart EV Network',
+    address             VARCHAR(250),
+    locality            VARCHAR(100),
+    sector              VARCHAR(50),
+    city                VARCHAR(60),
+    state               VARCHAR(50) DEFAULT 'Delhi NCR',
+    postal_code         VARCHAR(20),
+    latitude            DOUBLE NOT NULL DEFAULT 28.5355,
+    longitude           DOUBLE NOT NULL DEFAULT 77.3910,
+    data_source         VARCHAR(50) DEFAULT 'INTERNAL',
+    provider_station_id VARCHAR(100),
+    verification_status VARCHAR(30) DEFAULT 'VERIFIED',
+    operational_status  VARCHAR(30) DEFAULT 'OPERATIONAL',
+    availability_status VARCHAR(30) DEFAULT 'AVAILABLE',
+    total_chargers      INT DEFAULT 0,
+    available_chargers  INT DEFAULT 0,
+    connector_types     VARCHAR(200) DEFAULT 'CCS-2, Type 2',
+    charging_speed      VARCHAR(60) DEFAULT 'Fast (50kW)',
+    power_kw            DOUBLE DEFAULT 50.0,
+    price_per_kwh       DOUBLE DEFAULT 14.5,
+    opening_hours       VARCHAR(100) DEFAULT '07:00 - 23:00',
+    last_verified_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_synced_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    location            VARCHAR(120),
+    contact_number      VARCHAR(30),
+    opening_time        TIME DEFAULT '07:00:00',
+    closing_time        TIME DEFAULT '23:00:00',
+    status              VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE',
+    rating              DOUBLE DEFAULT 4.7,
+    facilities          VARCHAR(255) DEFAULT 'Restroom, Cafe, WiFi, EV Lounge',
+    pricing_notes       VARCHAR(200) DEFAULT 'Transparent tariff • No idle fee for 15 mins'
+);
+
+CREATE TABLE station_sync_logs (
+    log_id              INT AUTO_INCREMENT PRIMARY KEY,
+    sync_source         VARCHAR(50) NOT NULL,
+    status              VARCHAR(20) NOT NULL,
+    records_fetched     INT DEFAULT 0,
+    records_imported    INT DEFAULT 0,
+    duplicates_skipped  INT DEFAULT 0,
+    details             VARCHAR(500),
+    created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE chargers (
