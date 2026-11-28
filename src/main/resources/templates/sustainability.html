@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Sustainability & Decarbonization Intelligence')}"></head>
+<head th:replace="~{fragments/layout :: head('Sustainability & Clean Energy Intelligence')}"></head>
 <body>
 
 <div th:replace="~{fragments/layout :: ticker}"></div>
@@ -10,112 +10,128 @@
 
 <main class="container-wide" style="padding:20px 0 45px">
     <div style="margin-bottom:20px">
-        <span class="badge-tag badge-green">ESG & CARBON TELEMETRY</span>
+        <span class="badge-tag badge-green">ESG & EMISSION TELEMETRY</span>
         <h1 style="font-family:var(--font-heading);font-size:2rem;font-weight:800;letter-spacing:-0.03em;margin-top:6px">
-            Decarbonization & Clean Energy Intelligence
+            Clean Energy & Decarbonization Intelligence
         </h1>
         <p style="font-family:var(--font-mono);font-size:0.82rem;color:var(--text-secondary)">
-            Real-time environmental offset metrics, green energy transmission, and regional fleet emissions avoidance.
+            Empirical environmental metrics calculated strictly from completed EV charging sessions across Delhi NCR hubs.
         </p>
     </div>
 
-    <!-- Top Sustainability Metric Cards (Aegis style) -->
-    <div class="telemetry-grid">
-        <div class="telemetry-card">
-            <div class="card-top-row">
-                <span class="card-index">01</span>
-                <span class="card-category cat-energy">ENERGY</span>
+    <!-- Active Telemetry View when completed charging data exists -->
+    <th:block th:if="${totalEnergy > 0 and !#lists.isEmpty(byStation)}">
+        <!-- Top Sustainability Metric Cards -->
+        <div class="telemetry-grid">
+            <div class="telemetry-card">
+                <div class="card-top-row">
+                    <span class="card-index">01</span>
+                    <span class="card-category cat-energy">ENERGY</span>
+                </div>
+                <div class="card-label">CLEAN ENERGY DELIVERED</div>
+                <div class="card-value" th:text="${totalEnergy} + ' kWh'">0 kWh</div>
+                <div class="card-sub">
+                    <span>30-day recorded total</span>
+                    <span style="color:var(--green-dark);font-weight:700">RECORDED DATA</span>
+                </div>
             </div>
-            <div class="card-label">CLEAN ENERGY DISPENSED</div>
-            <div class="card-value" th:text="${totalEnergy} + ' kWh'">450 kWh</div>
-            <div class="card-sub">
-                <span>Verified 30-day cumulative</span>
-                <span style="color:var(--green-dark);font-weight:700">100% AUDITED</span>
+
+            <div class="telemetry-card">
+                <div class="card-top-row">
+                    <span class="card-index">02</span>
+                    <span class="card-category cat-telemetry">OFFSET</span>
+                </div>
+                <div class="card-label">ESTIMATED CO2 AVOIDED</div>
+                <div class="card-value" style="color:var(--green-dark)" th:text="${co2SavedKg} + ' kg'">0 kg</div>
+                <div class="card-sub">
+                    <span>vs. Standard ICE fleet baseline</span>
+                    <span style="color:var(--green-dark);font-weight:700">0.82 kg/kWh (CEA)</span>
+                </div>
+            </div>
+
+            <div class="telemetry-card">
+                <div class="card-top-row">
+                    <span class="card-index">03</span>
+                    <span class="card-category cat-network">ECOLOGICAL</span>
+                </div>
+                <div class="card-label">TREE ABSORPTION EQUIVALENT</div>
+                <div class="card-value" th:text="${treesEquivalent} + ' Trees'">0 Trees</div>
+                <div class="card-sub">
+                    <span>Urban canopy offset</span>
+                    <span style="color:var(--green-dark);font-weight:700">21 kg/tree/yr</span>
+                </div>
+            </div>
+
+            <div class="telemetry-card">
+                <div class="card-top-row">
+                    <span class="card-index">04</span>
+                    <span class="card-category cat-readiness">GRID SUPPLY</span>
+                </div>
+                <div class="card-label">DISCOM POWER SUPPLY</div>
+                <div class="card-value">Grid + Solar</div>
+                <div class="card-sub">
+                    <span>State power distribution mix</span>
+                    <span style="color:var(--blue-status);font-weight:700">DISCOM TARIFF</span>
+                </div>
             </div>
         </div>
 
-        <div class="telemetry-card">
-            <div class="card-top-row">
-                <span class="card-index">02</span>
-                <span class="card-category cat-telemetry">OFFSET</span>
+        <!-- Station By Station Breakdown Table -->
+        <div style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;margin:24px 0;box-shadow:var(--shadow-pop)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div>
+                    <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800">Station Environmental Performance</h3>
+                    <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">Aggregated energy consumption by regional charging hub</p>
+                </div>
+                <span class="badge-tag badge-dark">SESSION RECORDS</span>
             </div>
-            <div class="card-label">ESTIMATED CO2 AVOIDED</div>
-            <div class="card-value" style="color:var(--green-dark)" th:text="${co2SavedKg} + ' kg'">369 kg</div>
-            <div class="card-sub">
-                <span>vs. Standard ICE fleet baseline</span>
-                <span style="color:var(--green-dark);font-weight:700">0.82 kg/kWh</span>
+
+            <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
+                <table class="tactical-table">
+                    <thead>
+                        <tr>
+                            <th>Station Name</th>
+                            <th>Total Energy (kWh)</th>
+                            <th>Est. CO2 Avoided</th>
+                            <th>Grid Integration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="entry : ${byStation}">
+                            <td style="font-weight:700" th:text="${entry.label}">Station Name</td>
+                            <td style="font-family:var(--font-mono)" th:text="${entry.energyKwh} + ' kWh'">0.0 kWh</td>
+                            <td style="font-family:var(--font-mono);color:var(--green-dark);font-weight:700" th:text="${#numbers.formatDecimal(entry.energyKwh * 0.82, 1, 2)} + ' kg CO2'">0.0 kg CO2</td>
+                            <td><span class="badge-tag badge-outline">State Grid</span></td>
+                            <td><span class="badge-tag badge-green">ACTIVE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
+    </th:block>
 
-        <div class="telemetry-card">
-            <div class="card-top-row">
-                <span class="card-index">03</span>
-                <span class="card-category cat-network">ECOLOGICAL</span>
-            </div>
-            <div class="card-label">TREE ABSORPTION EQUIVALENT</div>
-            <div class="card-value" th:text="${treesEquivalent} + ' Trees'">18 Trees</div>
-            <div class="card-sub">
-                <span>Mature urban canopy offset</span>
-                <span style="color:var(--green-dark);font-weight:700">ANNUALIZED</span>
-            </div>
-        </div>
-
-        <div class="telemetry-card">
-            <div class="card-top-row">
-                <span class="card-index">04</span>
-                <span class="card-category cat-readiness">GRID MIX</span>
-            </div>
-            <div class="card-label">SOLAR & RENEWABLE SHARE</div>
-            <div class="card-value">68.4%</div>
-            <div class="card-sub">
-                <span>Rooftop solar canopy & green grid</span>
-                <span style="color:var(--blue-status);font-weight:700">ACTIVE FEED</span>
+    <!-- Empty State when no completed sessions exist yet -->
+    <th:block th:if="${totalEnergy == 0 or #lists.isEmpty(byStation)}">
+        <div style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:var(--radius-md);padding:50px 24px;text-align:center;box-shadow:var(--shadow-pop);margin-bottom:24px">
+            <div style="font-size:2.8rem;margin-bottom:12px">🌱</div>
+            <h3 style="font-family:var(--font-heading);font-size:1.35rem;font-weight:800;margin-bottom:8px">
+                No charging session data available yet
+            </h3>
+            <p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-secondary);max-width:580px;margin:0 auto 24px;line-height:1.6">
+                Environmental offset metrics, grid transmission calculations, and CO2 avoidance figures are derived dynamically from completed EV charging sessions. As vehicles complete charging sessions across the network, empirical telemetry will stream here automatically.
+            </p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+                <a th:href="@{/user/book}" class="btn-pop btn-yellow">Reserve Charging Slot →</a>
+                <a th:href="@{/map}" class="btn-pop btn-white">Explore Charging Map ↗</a>
             </div>
         </div>
-    </div>
+    </th:block>
 
-    <!-- Station By Station Breakdown Table -->
-    <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;margin:24px 0;box-shadow:var(--shadow-tactical)">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-            <div>
-                <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800">Station Ecological Performance</h3>
-                <p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">Telemetry aggregated by regional charging hub</p>
-            </div>
-            <span class="badge-tag" style="background:var(--yellow-status)">VERIFIED DATA</span>
-        </div>
-
-        <div class="tactical-table-wrapper" style="box-shadow:none;margin:0">
-            <table class="tactical-table">
-                <thead>
-                    <tr>
-                        <th>Station Name</th>
-                        <th>Total Energy (kWh)</th>
-                        <th>Est. CO2 Avoided</th>
-                        <th>Fleet Efficiency</th>
-                        <th>Green Tariff Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="entry : ${byStation}">
-                        <td style="font-weight:700" th:text="${entry.label}">NIET Smart EV Charging Station</td>
-                        <td style="font-family:var(--font-mono)" th:text="${entry.energyKwh} + ' kWh'">120.0 kWh</td>
-                        <td style="font-family:var(--font-mono);color:var(--green-dark);font-weight:700" th:text="${#numbers.formatDecimal(entry.energyKwh * 0.82, 1, 2)} + ' kg CO2'">98.4 kg CO2</td>
-                        <td><span class="badge-tag badge-green">OPTIMAL</span></td>
-                        <td><span class="badge-tag badge-outline">SOLAR POWERED</span></td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(byStation)}">
-                        <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">
-                            No charging sessions recorded yet. Completed sessions will stream real-time environmental metrics here.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Methodology & Estimation Footnote (Requirement compliance) -->
-    <div style="background:var(--bg-main);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:14px 18px;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
-        <strong>Methodology & Estimation Assumptions:</strong> Carbon emissions avoidance calculations utilize the Central Electricity Authority (CEA) baseline emission factor for Indian regional grids combined with internal combustion engine (ICE) tailpipe emission baselines (~0.82 kg CO2 per kWh dispensed). Tree absorption equivalence assumes an average urban tree sequesters approximately 21 kg of CO2 annually.
+    <!-- Methodology & Estimation Footnote -->
+    <div style="background:var(--bg-main);border:1.5px solid var(--border-dark);border-radius:var(--radius-sm);padding:16px 20px;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);box-shadow:2px 2px 0px var(--border-dark)">
+        <strong style="color:var(--pitch-black)">Methodology & Scientific Baselines:</strong>
+        Carbon emissions avoidance calculations utilize the Central Electricity Authority (CEA) baseline emission factor for Indian regional power grids combined with internal combustion engine (ICE) tailpipe emission averages (~0.82 kg CO2 per kWh dispensed vs 145g CO2/km vehicle baseline). Tree absorption equivalence assumes an average urban tree sequesters approximately 21 kg of CO2 annually. No unverified third-party audits or unconfirmed solar installations are claimed.
     </div>
 </main>
 

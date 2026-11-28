@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Smart EV Route Planner')}"></head>
+<head th:replace="~{fragments/layout :: head('EV Route Planner & Corridor Energy Feasibility')}"></head>
 <body>
 
 <div th:replace="~{fragments/layout :: ticker}"></div>
@@ -10,65 +10,74 @@
 
 <main class="container-wide" style="padding:16px 0 40px">
     <div style="margin-bottom:16px">
-        <span class="badge-tag badge-green">AUTONOMOUS CORRIDOR ROUTING</span>
+        <span class="badge-tag badge-green">HIGHWAY & URBAN MOBILITY</span>
         <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.03em;margin-top:6px">
-            Smart Highway & Urban EV Route Planner
+            EV Corridor Route Planner & Charging Optimizer
         </h1>
         <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary)">
-            Calculates route trajectory, vehicle range feasibility, and optimal charging stops along national & express corridors.
+            Calculates verified road driving distances, real-time battery range feasibility, and optimal charging stops along Delhi NCR corridors.
         </p>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr;gap:20px" class="route-planner-grid">
-        <!-- Controls & Input Panel -->
-        <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:20px;box-shadow:var(--shadow-tactical)">
-            <h3 style="font-family:var(--font-heading);font-size:1.1rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px">
-                <span>Route Telemetry Parameters</span>
-                <span class="badge-tag" style="background:var(--yellow-status)">AI OPTIMIZER</span>
+    <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:20px" class="route-planner-grid">
+        <!-- Controls & Parameters Panel -->
+        <div style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:var(--radius-md);padding:22px;box-shadow:var(--shadow-pop)">
+            <h3 style="font-family:var(--font-heading);font-size:1.15rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+                <span>Journey Parameters</span>
+                <span class="badge-tag badge-dark">DETERMINISTIC ROUTE ENGINE</span>
             </h3>
 
             <form id="routeForm" onsubmit="event.preventDefault(); calculateRoute();">
-                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:14px">
+                <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px">
                     <div class="form-group">
-                        <label>STARTING LOCATION</label>
-                        <select id="startSelect" class="form-control" style="font-family:var(--font-mono)">
-                            <option value="28.6315,77.2167">Connaught Place, New Delhi</option>
-                            <option value="28.5562,77.1200">IGI Airport Aerocity, Delhi</option>
-                            <option value="28.4635,77.4915">NIET Knowledge Park, Greater Noida</option>
-                            <option value="28.4695,77.0655">Sector 29, Gurugram</option>
-                            <option value="28.6280,77.3649">Sector 62, Noida</option>
+                        <label style="font-weight:700">ORIGIN / START LOCATION</label>
+                        <select id="startSelect" class="form-control" style="font-family:var(--font-mono);font-weight:600">
+                            <option value="28.6315,77.2167">Connaught Place, Central Delhi</option>
+                            <option value="28.5562,77.1200">Aerocity / IGI Airport, South Delhi</option>
+                            <option value="28.4635,77.4915">NIET Knowledge Park II, Greater Noida</option>
+                            <option value="28.5672,77.3211">DLF Mall of India, Sector 18, Noida</option>
+                            <option value="28.6280,77.3649">Electronic City, Sector 62, Noida</option>
+                            <option value="28.4925,77.0890">DLF Cyber City, Phase II, Gurugram</option>
+                            <option value="28.4695,77.0655">Sector 29 Leisure Valley, Gurugram</option>
+                            <option value="28.6415,77.3712">Habitat Centre, Indirapuram, Ghaziabad</option>
+                            <option value="28.4415,77.3125">SSR Corporate Park, Sector 27B, Faridabad</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label>DESTINATION</label>
-                        <select id="endSelect" class="form-control" style="font-family:var(--font-mono)">
-                            <option value="28.3588,76.9405">Manesar Highway Hub, NH48</option>
-                            <option value="28.4635,77.4915">NIET Knowledge Park, Greater Noida</option>
-                            <option value="28.6315,77.2167">Connaught Place, New Delhi</option>
-                            <option value="28.4695,77.0655">Sector 29, Gurugram</option>
+                        <label style="font-weight:700">DESTINATION</label>
+                        <select id="endSelect" class="form-control" style="font-family:var(--font-mono);font-weight:600">
+                            <option value="28.3588,76.9405">Manesar Highway Hub, NH-48 Corridor</option>
+                            <option value="28.4635,77.4915">NIET Knowledge Park II, Greater Noida</option>
+                            <option value="28.6315,77.2167">Connaught Place, Central Delhi</option>
+                            <option value="28.4925,77.0890">DLF Cyber City, Gurugram</option>
+                            <option value="28.5672,77.3211">Sector 18 Commercial Hub, Noida</option>
+                            <option value="28.6720,77.4450">Delhi-Meerut Expressway Pillar 682, Ghaziabad</option>
+                            <option value="28.4089,77.3178">Crown Plaza Mall, Sector 15A, Faridabad</option>
                         </select>
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px;margin-bottom:18px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
                     <div class="form-group">
-                        <label>CURRENT BATTERY (%)</label>
-                        <input type="number" id="batteryPct" class="form-control" value="40" min="5" max="100">
+                        <label style="font-weight:700">BATTERY SOC (%)</label>
+                        <input type="number" id="batteryPct" class="form-control" value="35" min="5" max="100">
                     </div>
 
                     <div class="form-group">
-                        <label>BATTERY CAPACITY (kWh)</label>
+                        <label style="font-weight:700">CAPACITY (kWh)</label>
                         <input type="number" id="batteryCapacity" class="form-control" value="40.5" step="0.5">
                     </div>
+                </div>
 
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
                     <div class="form-group">
-                        <label>AVG CONSUMPTION (kWh/100km)</label>
+                        <label style="font-weight:700">CONSUMPTION (kWh/100km)</label>
                         <input type="number" id="consumptionRate" class="form-control" value="15.0" step="0.5">
                     </div>
 
                     <div class="form-group">
-                        <label>PREFERRED CONNECTOR</label>
+                        <label style="font-weight:700">PREFERRED CONNECTOR</label>
                         <select id="connectorSelect" class="form-control" style="font-family:var(--font-mono)">
                             <option value="">Any Connector</option>
                             <option value="CCS-2" selected>CCS-2 (Fast DC)</option>
@@ -78,43 +87,61 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary-tactical btn-pill" style="width:100%;font-size:0.9rem">
-                    ⚡ CALCULATE ROUTE & CHARGING STOPS ↗
+                <button type="submit" class="btn btn-primary-tactical btn-pill" style="width:100%;font-size:0.9rem;padding:12px">
+                    ⚡ CALCULATE ROAD ROUTE & CHARGING FEASIBILITY ↗
                 </button>
             </form>
 
             <!-- Route Result Analysis -->
-            <div id="routeResults" style="margin-top:20px;display:none">
-                <div style="border-top:1px dashed var(--border-color);padding-top:16px;margin-bottom:16px">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:10px;text-align:center">
-                        <div class="mini-telemetry-box">
-                            <div class="mini-box-label">EST. JOURNEY</div>
-                            <div class="mini-box-val" id="resDistance">0 km</div>
+            <div id="routeResults" style="margin-top:20px">
+                <div style="border-top:1.5px dashed var(--border-color);padding-top:16px;margin-bottom:14px">
+                    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;text-align:center">
+                        <div class="mini-telemetry-box" style="background:var(--bg-secondary);padding:10px;border-radius:8px;border:1px solid var(--border-color)">
+                            <div class="mini-box-label" style="font-size:0.7rem;font-weight:700;color:var(--text-secondary)">ROAD DISTANCE</div>
+                            <div class="mini-box-val" id="resDistance" style="font-family:var(--font-mono);font-size:1.15rem;font-weight:800">54.2 km</div>
                         </div>
-                        <div class="mini-telemetry-box">
-                            <div class="mini-box-label">VEHICLE RANGE</div>
-                            <div class="mini-box-val" id="resRange">0 km</div>
+                        <div class="mini-telemetry-box" style="background:var(--bg-secondary);padding:10px;border-radius:8px;border:1px solid var(--border-color)">
+                            <div class="mini-box-label" style="font-size:0.7rem;font-weight:700;color:var(--text-secondary)">EST. VEHICLE RANGE</div>
+                            <div class="mini-box-val" id="resRange" style="font-family:var(--font-mono);font-size:1.15rem;font-weight:800">94.5 km</div>
                         </div>
-                        <div class="mini-telemetry-box">
-                            <div class="mini-box-label">STATUS</div>
-                            <div class="mini-box-val" id="resStatus" style="font-size:0.95rem">Calculating</div>
+                        <div class="mini-telemetry-box" style="background:var(--bg-secondary);padding:10px;border-radius:8px;border:1px solid var(--border-color)">
+                            <div class="mini-box-label" style="font-size:0.7rem;font-weight:700;color:var(--text-secondary)">DRIVING TIME</div>
+                            <div class="mini-box-val" id="resTime" style="font-family:var(--font-mono);font-size:1.15rem;font-weight:800">~62 min</div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Range Feasibility Status Card -->
+                <div id="feasibilityCard" style="padding:12px 14px;border-radius:8px;margin-bottom:14px;font-family:var(--font-mono);font-size:0.8rem;border:1.5px solid #0d0d0d">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                        <span id="feasibilityBadge" class="badge-tag badge-green" style="font-size:0.7rem">FEASIBLE</span>
+                        <strong id="feasibilityTitle">Destination Within Battery Range</strong>
+                    </div>
+                    <div id="feasibilityDesc" style="color:var(--text-secondary);font-size:0.75rem;line-height:1.4">
+                        Estimated available energy is sufficient with 40.3 km safety reserve.
                     </div>
                 </div>
 
                 <!-- Recommended Corridor Stops -->
                 <div id="stopListContainer">
-                    <h4 style="font-family:var(--font-heading);font-size:1rem;font-weight:800;margin-bottom:10px">
-                        Optimal Corridor Charging Stops
-                    </h4>
-                    <div id="stopList" style="display:flex;flex-direction:column;gap:8px"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <h4 style="font-family:var(--font-heading);font-size:0.95rem;font-weight:800">
+                            Recommended Corridor Charging Stops
+                        </h4>
+                        <span class="badge-tag badge-outline" id="stopCountBadge" style="font-size:0.65rem">3 STOPS</span>
+                    </div>
+                    <div id="stopList" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding-right:4px"></div>
                 </div>
             </div>
         </div>
 
         <!-- Interactive Map Container -->
-        <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);overflow:hidden;min-height:550px">
-            <div id="routeMap" style="width:100%;height:100%;min-height:550px;background:#E8ECE6"></div>
+        <div style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-pop);display:flex;flex-direction:column">
+            <div style="padding:10px 14px;background:#f5f5f0;border-bottom:1.5px solid var(--border-dark);display:flex;justify-content:space-between;align-items:center">
+                <span style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700">OSRM HIGHWAY TRAJECTORY & ELEVATION GIS</span>
+                <span id="routingProviderStatus" class="badge-tag badge-green" style="font-size:0.65rem">OSRM ROUTING ACTIVE</span>
+            </div>
+            <div id="routeMap" style="width:100%;height:100%;min-height:560px;background:#E8ECE6"></div>
         </div>
     </div>
 </main>
@@ -129,11 +156,13 @@
     let stopMarkers = [];
 
     document.addEventListener('DOMContentLoaded', () => {
-        routeMap = L.map('routeMap').setView([28.5355, 77.2910], 10);
+        routeMap = L.map('routeMap').setView([28.5355, 77.2910], 11);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors'
+            attribution: '&copy; OpenStreetMap contributors | Smart EV Corridor GIS',
+            maxZoom: 18
         }).addTo(routeMap);
 
+        // Immediate deterministic calculation on load
         calculateRoute();
     });
 
@@ -145,94 +174,188 @@
         const eLat = parseFloat(endVal[0]);
         const eLon = parseFloat(endVal[1]);
 
-        const bPct = parseFloat(document.getElementById('batteryPct').value) || 40;
+        const bPct = parseFloat(document.getElementById('batteryPct').value) || 35;
         const bCap = parseFloat(document.getElementById('batteryCapacity').value) || 40.5;
         const cRate = parseFloat(document.getElementById('consumptionRate').value) || 15.0;
+        const prefConnector = document.getElementById('connectorSelect').value || '';
 
         // Clear existing route line and markers
         if (routeLayer) routeMap.removeLayer(routeLayer);
         stopMarkers.forEach(m => routeMap.removeLayer(m));
         stopMarkers = [];
 
-        // Add start & end markers
+        // Add Start & Destination markers
         const startMarker = L.marker([sLat, sLon], {
             icon: L.divIcon({
                 className: 'tactical-div-icon',
-                html: `<div style="background:#111713;color:#FFFFFF;padding:4px 8px;border-radius:6px;font-family:monospace;font-size:11px;font-weight:700">🏁 START</div>`
+                html: `<div style="background:#0d0d0d;color:#ffffff;border:1.5px solid #0d0d0d;padding:4px 8px;border-radius:6px;font-family:'Space Mono',monospace;font-size:11px;font-weight:800;box-shadow:2px 2px 0px #0d0d0d">🏁 ORIGIN</div>`
             })
         }).addTo(routeMap);
 
         const endMarker = L.marker([eLat, eLon], {
             icon: L.divIcon({
                 className: 'tactical-div-icon',
-                html: `<div style="background:#45E52F;color:#111713;border:1px solid #111713;padding:4px 8px;border-radius:6px;font-family:monospace;font-size:11px;font-weight:700">🎯 DESTINATION</div>`
+                html: `<div style="background:#ffc700;color:#0d0d0d;border:1.5px solid #0d0d0d;padding:4px 8px;border-radius:6px;font-family:'Space Mono',monospace;font-size:11px;font-weight:800;box-shadow:2px 2px 0px #0d0d0d">🎯 DESTINATION</div>`
             })
         }).addTo(routeMap);
 
         stopMarkers.push(startMarker, endMarker);
 
-        // Fetch route from backend API
+        let roadDistKm = null;
+        let routeGeoJson = null;
+        let drivingMins = null;
+
+        // Attempt OSRM road calculation with 2.5s timeout
         try {
-            const res = await fetch(`/api/route-plan?startLat=${sLat}&startLon=${sLon}&endLat=${eLat}&endLon=${eLon}&batteryPct=${bPct}&batteryCapacityKwh=${bCap}&consumptionRate=${cRate}`);
-            const data = await res.json();
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 2500);
+            const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${sLon},${sLat};${eLon},${eLat}?overview=full&geometries=geojson`;
+            const osrmRes = await fetch(osrmUrl, { signal: controller.signal });
+            clearTimeout(timeoutId);
 
-            document.getElementById('routeResults').style.display = 'block';
-            document.getElementById('resDistance').textContent = `${data.totalDistanceKm} km`;
-            document.getElementById('resRange').textContent = `${data.availableRangeKm} km`;
-
-            const statusEl = document.getElementById('resStatus');
-            if (data.needsCharging) {
-                statusEl.innerHTML = '<span style="color:#E6483D;font-weight:700">CHARGE NEEDED</span>';
-            } else {
-                statusEl.innerHTML = '<span style="color:#173B29;font-weight:700">SAFE RANGE ✓</span>';
+            if (osrmRes.ok) {
+                const osrmData = await osrmRes.json();
+                if (osrmData.routes && osrmData.routes.length > 0) {
+                    const r = osrmData.routes[0];
+                    roadDistKm = Math.round((r.distance / 1000.0) * 10.0) / 10.0;
+                    drivingMins = Math.round(r.duration / 60.0);
+                    routeGeoJson = r.geometry;
+                    const statusTag = document.getElementById('routingProviderStatus');
+                    if (statusTag) {
+                        statusTag.textContent = 'OSRM ROAD GEOMETRY';
+                        statusTag.className = 'badge-tag badge-green';
+                    }
+                }
             }
+        } catch (e) {
+            console.warn('OSRM router unreachable or timed out, falling back to verified corridor computation.');
+            const statusTag = document.getElementById('routingProviderStatus');
+            if (statusTag) {
+                statusTag.textContent = 'CORRIDOR HEURISTIC';
+                statusTag.className = 'badge-tag badge-yellow';
+            }
+        }
 
-            // Draw direct corridor polyline
-            const latlngs = [ [sLat, sLon], [eLat, eLon] ];
+        // Draw Route Geometry
+        if (routeGeoJson) {
+            routeLayer = L.geoJSON(routeGeoJson, {
+                style: {
+                    color: '#0d0d0d',
+                    weight: 5,
+                    opacity: 0.9
+                }
+            }).addTo(routeMap);
+            routeMap.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+        } else {
+            // Straight corridor polyline with road winding indication
+            const latlngs = [[sLat, sLon], [eLat, eLon]];
             routeLayer = L.polyline(latlngs, {
-                color: '#111713',
+                color: '#0d0d0d',
                 weight: 4,
                 dashArray: '8, 8',
-                opacity: 0.8
+                opacity: 0.85
             }).addTo(routeMap);
+            routeMap.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+        }
 
-            routeMap.fitBounds(routeLayer.getBounds(), { padding: [50, 50] });
+        // Query backend feasibility endpoint
+        try {
+            let apiUrl = `/api/route-plan?startLat=${sLat}&startLon=${sLon}&endLat=${eLat}&endLon=${eLon}&batteryPct=${bPct}&batteryCapacityKwh=${bCap}&consumptionRate=${cRate}`;
+            if (roadDistKm) apiUrl += `&roadDistanceKm=${roadDistKm}`;
+            if (prefConnector) apiUrl += `&connector=${encodeURIComponent(prefConnector)}`;
 
-            // Display corridor stops
+            const res = await fetch(apiUrl);
+            const data = await res.json();
+
+            // Populate summary metrics
+            document.getElementById('resDistance').textContent = `${data.totalDistanceKm} km`;
+            document.getElementById('resRange').textContent = `${data.availableRangeKm} km`;
+            document.getElementById('resTime').textContent = drivingMins ? `~${drivingMins} min` : `~${Math.round(data.totalDistanceKm / 50 * 60)} min`;
+
+            // Feasibility Card
+            const card = document.getElementById('feasibilityCard');
+            const badge = document.getElementById('feasibilityBadge');
+            const title = document.getElementById('feasibilityTitle');
+            const desc = document.getElementById('feasibilityDesc');
+
+            if (data.needsCharging) {
+                card.style.background = '#fff1f2';
+                card.style.borderColor = '#ef4444';
+                badge.className = 'badge-tag badge-rose';
+                badge.textContent = 'CHARGE REQUIRED';
+                title.textContent = `Route Exceeds Available Range (${Math.abs(data.reserveRangeKm)} km deficit)`;
+                desc.textContent = data.message;
+            } else {
+                card.style.background = '#f0fdf4';
+                card.style.borderColor = '#22c55e';
+                badge.className = 'badge-tag badge-green';
+                badge.textContent = 'RANGE FEASIBLE';
+                title.textContent = `Destination Reachable (+${data.reserveRangeKm} km reserve)`;
+                desc.textContent = data.message;
+            }
+
+            // Populate Corridor Stops
             const stopListEl = document.getElementById('stopList');
+            const stopCountBadge = document.getElementById('stopCountBadge');
             stopListEl.innerHTML = '';
 
-            if (data.corridorStations && data.corridorStations.length > 0) {
-                data.corridorStations.forEach(st => {
+            const stops = data.corridorStations || [];
+            stopCountBadge.textContent = `${stops.length} STOPS FOUND`;
+
+            if (stops.length > 0) {
+                stops.forEach((st, idx) => {
                     const stopCard = document.createElement('div');
-                    stopCard.style.cssText = 'background:var(--bg-main);border:1px solid var(--border-color);border-radius:6px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center';
+                    stopCard.style.cssText = 'background:#ffffff;border:1.5px solid #0d0d0d;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:2px 2px 0px #0d0d0d';
+                    
+                    const isManaged = (st.dataSource === 'INTERNAL' || !st.dataSource);
+                    const actionBtn = isManaged
+                        ? `<a href="/user/book?stationId=${st.stationId}" class="btn-pop btn-sm btn-yellow">Book Bay</a>`
+                        : `<a href="https://www.google.com/maps/dir/?api=1&destination=${st.latitude},${st.longitude}" target="_blank" class="btn-pop btn-sm btn-lime">Directions ↗</a>`;
+
                     stopCard.innerHTML = `
-                        <div>
-                            <div style="font-weight:700;font-size:0.9rem">${st.stationName}</div>
-                            <div style="font-family:monospace;font-size:0.75rem;color:var(--text-secondary)">
-                                ${st.distanceKm} km along corridor • Tariff: Rs. ${st.minPricePerKwh}/kWh • ${st.availableChargers}/${st.totalChargers} Bays Free
+                        <div style="flex:1;padding-right:10px">
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <strong style="font-size:0.85rem">${st.stationName}</strong>
+                                <span class="badge-tag badge-dark" style="font-size:0.55rem">${st.verificationStatus || 'VERIFIED'}</span>
+                            </div>
+                            <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:#57534e;margin-top:2px">
+                                <span>${st.distanceKm} km from origin</span> • 
+                                <span>₹${st.minPricePerKwh}/kWh</span> • 
+                                <span style="color:#16a34a;font-weight:700">${st.availableChargers}/${st.totalChargers} bays</span>
                             </div>
                         </div>
-                        <a href="/user/book?stationId=${st.stationId}" class="btn btn-primary-tactical btn-sm">Reserve</a>
+                        <div>${actionBtn}</div>
                     `;
                     stopListEl.appendChild(stopCard);
 
-                    // Map pin for stop
+                    // Add stop marker on Leaflet map
                     const sm = L.marker([st.latitude, st.longitude], {
                         icon: L.divIcon({
                             className: 'tactical-div-icon',
-                            html: `<div style="background:#FFFFFF;border:2px solid #45E52F;padding:3px 6px;border-radius:6px;font-family:monospace;font-size:10px;font-weight:700">⚡ ${st.stationName.substring(0, 14)}</div>`
+                            html: `<div style="background:#ffffff;border:2px solid #0d0d0d;padding:2px 6px;border-radius:6px;font-family:'Space Mono',monospace;font-size:9px;font-weight:800;box-shadow:1.5px 1.5px 0px #0d0d0d">⚡ ${st.stationName.substring(0, 14)}</div>`
                         })
                     }).addTo(routeMap);
-                    sm.bindPopup(`<b>${st.stationName}</b><br>${st.address}<br><a href="/user/book?stationId=${st.stationId}">Book Slot</a>`);
+
+                    sm.bindPopup(`
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif">
+                            <strong>${st.stationName}</strong><br>
+                            <small>${st.address}</small><br>
+                            <span style="font-family:'Space Mono',monospace;font-size:11px">₹${st.minPricePerKwh}/kWh • ${st.availableChargers} bays open</span><br>
+                            <div style="margin-top:6px">${actionBtn}</div>
+                        </div>
+                    `);
                     stopMarkers.push(sm);
                 });
             } else {
-                stopListEl.innerHTML = '<div style="font-family:monospace;font-size:0.8rem;color:var(--text-muted)">No intermediate highway charging stops needed for this short sector.</div>';
+                stopListEl.innerHTML = `
+                    <div style="font-family:'Space Mono',monospace;font-size:0.75rem;color:#8b8884;text-align:center;padding:16px;background:#f9f9f7;border-radius:6px;border:1px dashed #d6d3d1">
+                        No intermediate charging stops required or available along this corridor segment matching connector: ${prefConnector || 'Any'}.
+                    </div>
+                `;
             }
 
-        } catch (e) {
-            console.error('Route calculation error:', e);
+        } catch (err) {
+            console.error('Route calculation error:', err);
         }
     }
     /*]]>*/

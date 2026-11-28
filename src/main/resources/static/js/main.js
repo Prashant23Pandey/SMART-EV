@@ -258,16 +258,18 @@ window.SmartEvMap = {
             }
         }
 
-        // Distance & Bearing calculation
-        let distanceStr = '2.4 km';
+        // Distance calculation
+        let distanceStr = '-- km';
         if (this.userLat && this.userLon && st.latitude && st.longitude) {
             const d = this.haversine(this.userLat, this.userLon, st.latitude, st.longitude);
             distanceStr = `${d.toFixed(1)} km`;
-        } else if (st.distanceKm > 0) {
+        } else if (st.distanceKm && st.distanceKm > 0) {
             distanceStr = `${st.distanceKm.toFixed(1)} km`;
         }
 
-        if (inspHeading) inspHeading.textContent = `${distanceStr} • WGS84`;
+        if (inspHeading) {
+            inspHeading.textContent = (distanceStr !== '-- km') ? `${distanceStr} from current location` : 'Distance unavailable (Enable GPS)';
+        }
         if (inspSpeed) inspSpeed.textContent = `${st.powerKw || 60} kW (${st.chargingSpeed || 'DC Fast'})`;
         if (inspFreq) inspFreq.textContent = `${st.connectorTypes || 'CCS-2, Type 2'}`;
         if (inspTariff) inspTariff.textContent = `₹ ${st.minPricePerKwh || 14.5}/kWh`;
@@ -401,6 +403,13 @@ window.SmartEvMap = {
         const coords = cityCoords[city];
         if (coords) {
             this.map.flyTo(coords, 12, { duration: 1.5 });
+            if (!this.userLat) {
+                // Compute distance from selected regional hub center
+                this.allStations.forEach(s => {
+                    s.distanceKm = this.haversine(coords[0], coords[1], s.latitude, s.longitude);
+                });
+                this.renderRadarInventory();
+            }
         }
     },
 
@@ -473,7 +482,7 @@ window.SmartEvMap = {
     renderRadarInventory() {
         const container = document.getElementById('radarInventoryList');
         const countBadge = document.getElementById('radarTargetCount');
-        if (countBadge) countBadge.textContent = `${this.filteredStations.length} TARGETS`;
+        if (countBadge) countBadge.textContent = `${this.filteredStations.length} STATIONS`;
         if (!container) return;
 
         if (this.filteredStations.length === 0) {
@@ -486,10 +495,10 @@ window.SmartEvMap = {
         }
 
         container.innerHTML = this.filteredStations.map((st, idx) => {
-            let distStr = '2.7 km';
+            let distStr = '-- km';
             if (this.userLat && this.userLon) {
                 distStr = `${this.haversine(this.userLat, this.userLon, st.latitude, st.longitude).toFixed(1)} km`;
-            } else if (st.distanceKm > 0) {
+            } else if (st.distanceKm && st.distanceKm > 0) {
                 distStr = `${st.distanceKm.toFixed(1)} km`;
             }
 

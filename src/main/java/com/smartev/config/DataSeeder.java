@@ -177,8 +177,8 @@ public class DataSeeder implements ApplicationRunner {
         // ---- Notifications ----------------------------------------------
         notificationService.notify(rahul.getUserId(), "Welcome to Smart EV Platform", "Your Tata Nexon EV has been registered. Discover fast chargers near you.", "SYSTEM");
         notificationService.notify(rahul.getUserId(), "Grid Telemetry Active", "All regional stations are reporting nominal operational statuses.", "SYSTEM");
-        notificationService.notify(priya.getUserId(), "Welcome to Smart EV Platform", "Explore live availability on the interactive tactical map.", "SYSTEM");
+        notificationService.notify(priya.getUserId(), "Welcome to Smart EV Platform", "Explore live availability on the interactive charging network map.", "SYSTEM");
 
-        log.info("Demo data seeded successfully with 6 tactical stations. Admin: admin@smartev.com/admin123 | User: rahul@smartev.com/user123");
+        log.info("Demo data seeded successfully with core stations and user accounts.");
     }
 }

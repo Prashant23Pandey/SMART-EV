@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,11 +60,12 @@ public class PublicController {
     @GetMapping("/")
     public String home(Model model) {
         List<StationCard> allCards = recommendationService.search(null, null, null, null, null);
-        int availableChargers = chargerService.countByStatus(ChargerStatus.AVAILABLE);
+        int totalChargers = stationService.countTotalChargers();
+        int availableChargers = stationService.countAvailableChargers();
 
         model.addAttribute("totalStations", stationService.count());
         model.addAttribute("availableChargers", availableChargers);
-        model.addAttribute("totalChargers", chargerService.countAll());
+        model.addAttribute("totalChargers", totalChargers);
         model.addAttribute("activeSessions", sessionService.countActive());
         model.addAttribute("totalUsers", userService.countUsers());
         model.addAttribute("energyManaged", energyService.energyThisMonth());
@@ -94,11 +96,23 @@ public class PublicController {
                            @RequestParam(required = false) Integer minAvailable,
                            @RequestParam(required = false) Double maxPrice,
                            @RequestParam(required = false) String status,
+                           @RequestParam(required = false) String sortBy,
                            @RequestParam(required = false) Double userLat,
                            @RequestParam(required = false) Double userLon,
                            @RequestParam(required = false) Double maxDistance,
                            Model model) {
         List<StationCard> cards = recommendationService.search(location, chargerType, minAvailable, maxPrice, status, userLat, userLon, maxDistance);
+
+        if ("price".equalsIgnoreCase(sortBy)) {
+            cards.sort(Comparator.comparingDouble(StationCard::getMinPricePerKwh));
+        } else if ("available".equalsIgnoreCase(sortBy)) {
+            cards.sort(Comparator.comparingInt(StationCard::getAvailableChargers).reversed());
+        } else if ("power".equalsIgnoreCase(sortBy)) {
+            cards.sort(Comparator.comparingDouble(StationCard::getPowerKw).reversed());
+        } else if ("rating".equalsIgnoreCase(sortBy)) {
+            cards.sort(Comparator.comparingDouble(StationCard::getRating).reversed());
+        }
+
         model.addAttribute("stations", cards);
         model.addAttribute("totalStations", stationService.count());
         model.addAttribute("location", location);
@@ -106,6 +120,7 @@ public class PublicController {
         model.addAttribute("minAvailable", minAvailable);
         model.addAttribute("maxPrice", maxPrice);
         model.addAttribute("status", status);
+        model.addAttribute("sortBy", sortBy);
         return "stations";
     }
 
@@ -191,29 +206,65 @@ public class PublicController {
                                                             @RequestParam double endLon,
                                                             @RequestParam(defaultValue = "50") double batteryPct,
                                                             @RequestParam(defaultValue = "40.5") double batteryCapacityKwh,
-                                                            @RequestParam(defaultValue = "15.0") double consumptionRate) {
+                                                            @RequestParam(defaultValue = "15.0") double consumptionRate,
+                                                            @RequestParam(required = false) Double roadDistanceKm,
+                                                            @RequestParam(required = false) String connector) {
         Map<String, Object> result = new HashMap<>();
-        double totalDistanceKm = RecommendationService.haversineKm(startLat, startLon, endLat, endLon);
-        double availableEnergyKwh = batteryCapacityKwh * (batteryPct / 100.0);
-        double vehicleRangeKm = (consumptionRate > 0) ? (availableEnergyKwh / consumptionRate) * 100.0 : 200.0;
-        boolean needsCharging = vehicleRangeKm < totalDistanceKm;
+        double straightDistanceKm = RecommendationService.haversineKm(startLat, startLon, endLat, endLon);
+        // Use verified road distance if supplied by OSRM, otherwise realistic 1.25x road factor
+        double effectiveRoadDistance = (roadDistanceKm != null && roadDistanceKm > 0)
+                ? Math.round(roadDistanceKm * 10.0) / 10.0
+                : Math.round(straightDistanceKm * 1.25 * 10.0) / 10.0;
+
+        double availableEnergyKwh = Math.round(batteryCapacityKwh * (batteryPct / 100.0) * 10.0) / 10.0;
+        double vehicleRangeKm = (consumptionRate > 0)
+                ? Math.round(((availableEnergyKwh / consumptionRate) * 100.0) * 10.0) / 10.0
+                : 200.0;
+        boolean needsCharging = vehicleRangeKm < effectiveRoadDistance;
+        double reserveRangeKm = Math.round((vehicleRangeKm - effectiveRoadDistance) * 10.0) / 10.0;
 
         List<StationCard> allStations = recommendationService.search(null, null, null, null, null);
         List<StationCard> corridorStations = new ArrayList<>();
 
         for (StationCard sc : allStations) {
+            // Connector filter if specified
+            if (connector != null && !connector.isBlank() && !connector.equalsIgnoreCase("Any")) {
+                String cTypes = (sc.getConnectorTypes() != null ? sc.getConnectorTypes() : "") + " " +
+                                (sc.getChargerTypes() != null ? sc.getChargerTypes() : "");
+                if (!cTypes.toUpperCase().contains(connector.toUpperCase())) {
+                    continue;
+                }
+            }
+
             double dFromStart = RecommendationService.haversineKm(startLat, startLon, sc.getLatitude(), sc.getLongitude());
             double dToEnd = RecommendationService.haversineKm(sc.getLatitude(), sc.getLongitude(), endLat, endLon);
-            // If station is roughly along the path (detour < 20 km)
-            if ((dFromStart + dToEnd) <= (totalDistanceKm + 20.0)) {
-                sc.setDistanceKm(Math.round(dFromStart * 10.0) / 10.0);
+            // If station is along the corridor trajectory (detour <= 15 km)
+            if ((dFromStart + dToEnd) <= (straightDistanceKm + 15.0)) {
+                sc.setDistanceKm(Math.round(dFromStart * 1.25 * 10.0) / 10.0); // Road distance to stop
                 corridorStations.add(sc);
             }
         }
 
-        result.put("totalDistanceKm", Math.round(totalDistanceKm * 10.0) / 10.0);
-        result.put("availableRangeKm", Math.round(vehicleRangeKm * 10.0) / 10.0);
+        // Sort corridor stops by distance from start
+        corridorStations.sort(Comparator.comparingDouble(StationCard::getDistanceKm));
+
+        String statusMessage;
+        if (needsCharging) {
+            statusMessage = "Charging Stop Required: Route distance (" + effectiveRoadDistance + " km) exceeds battery range ("
+                    + vehicleRangeKm + " km) by " + Math.abs(reserveRangeKm) + " km. Recommended stops along your trajectory are listed below.";
+        } else {
+            statusMessage = "Safe Range Feasible: Destination is within driving range (" + vehicleRangeKm
+                    + " km available) with " + reserveRangeKm + " km safety margin remaining. No intermediate stop required.";
+        }
+
+        result.put("straightDistanceKm", Math.round(straightDistanceKm * 10.0) / 10.0);
+        result.put("totalDistanceKm", effectiveRoadDistance);
+        result.put("roadDistanceKm", effectiveRoadDistance);
+        result.put("availableEnergyKwh", availableEnergyKwh);
+        result.put("availableRangeKm", vehicleRangeKm);
         result.put("needsCharging", needsCharging);
+        result.put("reserveRangeKm", reserveRangeKm);
+        result.put("message", statusMessage);
         result.put("corridorStations", corridorStations);
         result.put("recommendedStop", corridorStations.isEmpty() ? null : corridorStations.get(0));
 

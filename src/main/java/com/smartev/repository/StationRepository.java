@@ -337,6 +337,14 @@ public class StationRepository {
         return count("SELECT COUNT(*) FROM charging_stations");
     }
 
+    public int countTotalChargers() {
+        return count("SELECT COALESCE(SUM(total_chargers), 0) FROM charging_stations");
+    }
+
+    public int countAvailableChargers() {
+        return count("SELECT COALESCE(SUM(available_chargers), 0) FROM charging_stations");
+    }
+
     public int countByCity(String city) {
         String sql = "SELECT COUNT(*) FROM charging_stations WHERE LOWER(city) = LOWER(?) OR LOWER(location) LIKE LOWER(?)";
         try (Connection c = dataSource.getConnection();

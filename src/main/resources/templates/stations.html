@@ -25,9 +25,9 @@
     </div>
 
     <!-- Search & Filter Card -->
-    <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:18px;margin-bottom:24px;box-shadow:var(--shadow-tactical)">
+    <div style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:var(--radius-md);padding:18px;margin-bottom:24px;box-shadow:var(--shadow-pop)">
         <form method="get" th:action="@{/stations}">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;margin-bottom:12px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:12px;margin-bottom:12px">
                 <div class="form-group" style="margin-bottom:0">
                     <label>LOCATION / CITY</label>
                     <input type="text" name="location" class="form-control" th:value="${location}" placeholder="e.g. Noida, Delhi, Gurugram">
@@ -54,24 +54,35 @@
                     <label>MAX TARIFF (₹/kWh)</label>
                     <input type="number" name="maxPrice" step="0.5" min="0" class="form-control" th:value="${maxPrice}" placeholder="Any">
                 </div>
+
+                <div class="form-group" style="margin-bottom:0">
+                    <label>SORT BY</label>
+                    <select name="sortBy" class="form-control" style="font-family:var(--font-mono)">
+                        <option value="">Recommended</option>
+                        <option value="price" th:selected="${sortBy=='price'}">Lowest Tariff (₹/kWh)</option>
+                        <option value="available" th:selected="${sortBy=='available'}">Most Available Bays</option>
+                        <option value="power" th:selected="${sortBy=='power'}">Highest Power (kW)</option>
+                        <option value="rating" th:selected="${sortBy=='rating'}">Highest Rating ★</option>
+                    </select>
+                </div>
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;border-top:1px dashed var(--border-color);padding-top:12px">
                 <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">
-                    Showing <strong th:text="${#lists.size(stations)}">6</strong> verified stations across NCR
+                    Showing <strong th:text="${#lists.size(stations)}">52</strong> stations across Delhi NCR (Total Registered: <span th:text="${totalStations}">52</span>)
                 </span>
                 <div style="display:flex;gap:8px">
                     <a th:href="@{/stations}" class="btn btn-outline btn-sm btn-pill">Clear Filters</a>
-                    <button type="submit" class="btn btn-dark btn-sm btn-pill">Apply Tactical Filters 🔍</button>
+                    <button type="submit" class="btn btn-dark btn-sm btn-pill">Apply Filters 🔍</button>
                 </div>
             </div>
         </form>
     </div>
 
     <!-- Empty State -->
-    <div th:if="${#lists.isEmpty(stations)}" style="background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:40px;text-align:center">
+    <div th:if="${#lists.isEmpty(stations)}" style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:var(--radius-md);padding:40px;text-align:center;box-shadow:var(--shadow-pop)">
         <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:700">No charging stations match your criteria</h3>
-        <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);margin:8px 0 16px">Try clearing filter thresholds or expand location radius.</p>
+        <p style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);margin:8px 0 16px">Try clearing filter thresholds or expand location search.</p>
         <a th:href="@{/stations}" class="btn btn-primary-tactical btn-sm btn-pill">Reset All Filters</a>
     </div>
 
@@ -81,8 +92,12 @@
             <div>
                 <div class="station-card-top">
                     <div>
+                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+                            <span class="badge-tag badge-dark" style="font-size:0.6rem" th:text="${st.operatorName != null ? st.operatorName : 'Smart EV'}">Smart EV</span>
+                            <span class="badge-tag" th:classappend="${st.verificationStatus == 'VERIFIED' ? 'badge-green' : 'badge-yellow'}" style="font-size:0.6rem" th:text="${st.verificationStatus}">VERIFIED</span>
+                        </div>
                         <div class="station-name" th:text="${st.stationName}">NIET Smart EV Charging</div>
-                        <div class="station-location-badge" th:text="${st.location} + ' • ' + ${st.address}">Greater Noida</div>
+                        <div class="station-location-badge" th:text="${st.city != null ? st.city : st.location} + (${st.sector != null} ? ' • ' + ${st.sector} : '') + ' • ' + ${st.address}">Greater Noida</div>
                     </div>
                     <span class="badge-tag"
                           th:classappend="${st.availableChargers > 0} ? 'badge-green' : 'badge-outline'"
@@ -105,19 +120,21 @@
                 </div>
 
                 <div class="facilities-pills">
-                    <span class="facility-pill" th:text="${st.chargerTypes}">AC / DC Fast</span>
-                    <span class="facility-pill" th:text="'⏱ ' + ${st.estimatedWaitingMinutes} + ' min wait'">0 min wait</span>
+                    <span class="facility-pill" th:text="${st.powerKw > 0 ? st.powerKw + ' kW • ' + st.chargingSpeed : st.chargerTypes}">50 kW • DC Fast</span>
+                    <span class="facility-pill" th:text="${st.connectorTypes != null ? st.connectorTypes : 'CCS-2, Type 2'}">CCS-2</span>
                     <span class="facility-pill" th:text="${st.facilities}">WiFi, Lounge</span>
                 </div>
 
                 <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-bottom:10px" th:text="'Pricing: ' + ${st.pricingNotes}">
-                    No parking fee
+                    Standard tariff
                 </div>
             </div>
 
             <div class="card-actions">
                 <a th:href="@{/stations/{id}(id=${st.stationId})}" class="btn btn-outline btn-sm" style="flex:1">View Details</a>
-                <a th:href="@{/user/book(stationId=${st.stationId})}" class="btn btn-primary-tactical btn-sm" style="flex:1">Book Slot ⚡</a>
+                <a th:if="${st.managed and st.availableChargers > 0}" th:href="@{/user/book(stationId=${st.stationId})}" class="btn btn-primary-tactical btn-sm" style="flex:1">Book Slot ⚡</a>
+                <a th:if="${st.managed and st.availableChargers == 0}" th:href="@{/user/book(stationId=${st.stationId})}" class="btn btn-dark btn-sm" style="flex:1">Join Waitlist ⏳</a>
+                <a th:unless="${st.managed}" th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${st.latitude} + ',' + ${st.longitude}" target="_blank" class="btn btn-lime btn-sm" style="flex:1">Directions ↗</a>
             </div>
         </div>
     </div>

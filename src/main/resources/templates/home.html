@@ -39,7 +39,7 @@
 
             <div style="display:flex;gap:12px;flex-wrap:wrap">
                 <a th:href="@{/map}" class="btn-pop btn-yellow btn-lg">
-                    🗺️ EXPLORE LIVE AIRSPACE MAP →
+                    🗺️ EXPLORE LIVE EV MAP →
                 </a>
                 <a th:href="@{/stations}" class="btn-pop btn-white btn-lg">
                     📍 FIND NEARBY STATIONS
@@ -47,20 +47,20 @@
             </div>
         </div>
 
-        <!-- ===================== 01, 02, 03, 04 STAT CARDS (AEGIS AIR EXACT) ===================== -->
+        <!-- ===================== 01, 02, 03, 04 STAT CARDS ===================== -->
         <div class="tactical-stat-grid">
             <div class="tactical-stat-card">
                 <div>
                     <div class="stat-header">
                         <span class="stat-index">01</span>
-                        <span class="badge-tag badge-lavender">AIRSPACE</span>
+                        <span class="badge-tag badge-lavender">NETWORK</span>
                     </div>
                     <div class="stat-label">REGISTERED STATIONS</div>
-                    <div class="stat-value" th:text="${totalStations}">6</div>
+                    <div class="stat-value" th:text="${totalStations}">52</div>
                 </div>
                 <div class="stat-subtext">
                     <span class="stat-sub-icon">✓</span>
-                    <span>Verified NCR nodes online</span>
+                    <span>Verified NCR hubs online</span>
                 </div>
             </div>
 
@@ -121,7 +121,7 @@
                         <span class="badge-tag badge-lime">LIVE_API</span>
                     </div>
                     <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin-top:2px">
-                        Ground Station: NCR Aero Innovation Corridor (28.4616°N, 77.4975°E)
+                        Ambient Weather Station: Delhi NCR EV Corridor (28.4616°N, 77.4975°E)
                     </div>
                 </div>
                 <button type="button" onclick="location.reload()" class="btn-pop btn-sm btn-white">
@@ -192,16 +192,16 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;gap:12px">
             <div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                    <span class="badge-tag badge-yellow">GIS TELEMETRY</span>
+                    <span class="badge-tag badge-yellow">GEOSPATIAL DISCOVERY</span>
                     <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">PROJECTION: GEOGRAPHIC WGS84 REAL-WORLD GIS</span>
                 </div>
                 <h2 class="font-display" style="font-size: 1.8rem;">
-                    CHARGING AIRSPACE PROJECTION
+                    DELHI NCR CHARGING NETWORK MAP
                 </h2>
             </div>
             <div style="display:flex;gap:8px">
                 <a th:href="@{/map}" class="btn-pop btn-sm btn-yellow">
-                    FULL INTERACTIVE RADAR ↗
+                    EXPLORE LIVE MAP ↗
                 </a>
             </div>
         </div>

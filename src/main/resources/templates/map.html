@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Delhi NCR EV Map Intelligence | Tactical Radar')}"></head>
+<head th:replace="~{fragments/layout :: head('Delhi NCR EV Map | Live Charging Discovery')}"></head>
 <body>
 
 <div th:replace="~{fragments/layout :: ticker}"></div>
@@ -10,7 +10,7 @@
 
 <main class="container-wide" style="padding:16px 0 40px">
 
-    <!-- Top Tactical Projection Header Bar -->
+    <!-- Top Projection Header Bar -->
     <div style="background:#ffffff;border:1.5px solid var(--border-dark);border-radius:14px;padding:12px 18px;box-shadow:var(--shadow-pop);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
         <div style="display:flex;align-items:center;gap:12px">
             <div style="width:36px;height:36px;background:var(--sunshine-yellow);border:1.5px solid var(--border-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:1.5px 1.5px 0px var(--border-dark);font-size:18px">
@@ -18,7 +18,7 @@
             </div>
             <div>
                 <h2 class="font-display" style="font-size:1.15rem;margin-bottom:2px">
-                    Delhi NCR Geospatial EV Airspace
+                    Delhi NCR EV Charging Station Discovery
                 </h2>
                 <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary)">
                     WGS84 Real-World GIS • Coverage: Delhi • Noida • Gr. Noida • Gurugram • Ghaziabad • Faridabad
@@ -38,7 +38,7 @@
         <!-- Right Controls (Live Location & Refresh) -->
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn-pop btn-sm btn-lime" id="btnLiveLocation">
-                ⚡ LIVE LOCATION API
+                📍 MY CURRENT LOCATION
             </button>
             <button type="button" class="btn-pop btn-sm btn-white" onclick="location.reload()" title="Refresh telemetry">
                 🔄 REFRESH
@@ -86,11 +86,11 @@
         <div style="display:flex;align-items:center;gap:6px">
             <button type="button" class="btn-pop btn-sm btn-black" id="toggleOsmStandard">OSM Standard</button>
             <button type="button" class="btn-pop btn-sm btn-white" id="toggleTacticalGray">Tactical Gray</button>
-            <button type="button" class="btn-pop btn-sm btn-white" id="toggleDensityHeat">+ Swarm / Heatmap</button>
+            <button type="button" class="btn-pop btn-sm btn-white" id="toggleDensityHeat">+ Density Heatmap</button>
         </div>
     </div>
 
-    <!-- Map & Radar Split Layout (Exact Aegis Air Architecture) -->
+    <!-- Map & Inventory Split Layout -->
     <div class="map-layout-grid">
         
         <!-- Left Column: Map Viewport -->
@@ -107,17 +107,17 @@
             <div id="leafletMap" style="height: 640px; width: 100%; border-radius: 12px; border: 1.5px solid var(--border-dark); box-shadow: var(--shadow-pop);"></div>
         </div>
 
-        <!-- Right Column: Radar Inventory & Target Inspector -->
+        <!-- Right Column: Station Inventory & Station Dossier -->
         <div style="display:flex;flex-direction:column;gap:16px">
             
-            <!-- Radar Inventory Panel (Top Right) -->
+            <!-- Station Inventory Panel (Top Right) -->
             <div class="radar-inventory-panel">
                 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--border-dark);padding-bottom:10px">
                     <div>
-                        <h3 class="font-display" style="font-size:1.05rem">Radar Inventory</h3>
-                        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary)">Active tracking signatures across NCR</div>
+                        <h3 class="font-display" style="font-size:1.05rem">Charging Station Inventory</h3>
+                        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary)">Verified charging network nodes across NCR</div>
                     </div>
-                    <span class="badge-tag badge-yellow" id="radarTargetCount" th:text="${#lists.size(stations)} + ' TARGETS'">46 TARGETS</span>
+                    <span class="badge-tag badge-yellow" id="radarTargetCount" th:text="${#lists.size(stations)} + ' STATIONS'">52 STATIONS</span>
                 </div>
 
                 <div id="radarInventoryList" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px">
@@ -136,7 +136,7 @@
                                     <span class="badge-tag badge-dark" style="font-size:0.58rem;padding:1px 5px" th:text="${st.verificationStatus}">VERIFIED</span>
                                 </div>
                                 <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary);margin-top:2px">
-                                    <span th:text="${st.distanceKm > 0 ? st.distanceKm + ' km' : '2.7 km'}">2.7 km</span> • 
+                                    <span class="station-distance-badge" th:text="${st.distanceKm != null && st.distanceKm > 0 ? st.distanceKm + ' km' : '-- km'}">-- km</span> • 
                                     <span th:text="${st.city != null ? st.city : st.location}">Noida</span> • 
                                     <span th:text="${st.availableChargers} + '/' + ${st.totalChargers} + ' Free'">2/4 Free</span>
                                 </div>
@@ -152,13 +152,13 @@
                 </div>
             </div>
 
-            <!-- Target Inspector Dossier (Bottom Right - Exact Aegis Air Layout) -->
+            <!-- Station Details Dossier (Bottom Right) -->
             <div class="target-inspector-card" id="targetInspector">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
                     <div>
                         <div style="display:flex;align-items:center;gap:6px">
                             <h4 class="font-display" style="font-size:1.1rem" id="inspName" th:text="${stations[0].stationName}">
-                                STATION TARGET
+                                STATION DETAILS
                             </h4>
                             <span class="badge-tag badge-dark" style="font-size:0.65rem" id="inspRef" th:text="'REF: ST-' + ${stations[0].stationId}">REF: ST-1</span>
                         </div>
@@ -169,11 +169,11 @@
                     <span class="badge-tag badge-lime" id="inspStatusBadge" th:text="${stations[0].availableChargers > 0 ? 'AVAILABLE' : 'BUSY'}">AVAILABLE</span>
                 </div>
 
-                <!-- 6 Telemetry Sensor Boxes Grid (2x3 Exact Match) -->
+                <!-- 6 Telemetry Sensor Boxes Grid -->
                 <div class="inspector-grid">
                     <div class="inspector-box">
-                        <div class="inspector-box-label">📐 DISTANCE / HEADING</div>
-                        <div class="inspector-box-val" id="inspHeading">2.4 km • WGS84</div>
+                        <div class="inspector-box-label">📐 DISTANCE</div>
+                        <div class="inspector-box-val" id="inspHeading">Distance unavailable</div>
                     </div>
                     <div class="inspector-box">
                         <div class="inspector-box-label">⚡ MAX SPEED & POWER</div>
@@ -200,7 +200,7 @@
                 <!-- Technical Metadata Sublines -->
                 <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary);margin-bottom:12px;border-top:1px dashed var(--border-subtle);padding-top:8px">
                     <div style="display:flex;justify-content:space-between;margin-bottom:2px">
-                        <span>Ingress Sector:</span>
+                        <span>Locality / Sector:</span>
                         <strong style="color:var(--pitch-black)" id="inspSector" th:text="${stations[0].sector != null ? #strings.toUpperCase(stations[0].sector) : 'CENTRAL NCR'}">KNOWLEDGE PARK</strong>
                     </div>
                     <div style="display:flex;justify-content:space-between">
@@ -212,7 +212,7 @@
                 <!-- Action Button Cluster -->
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
                     <a th:href="@{/stations/{id}(id=${stations[0].stationId})}" id="inspDetailsBtn" class="btn-pop btn-sm btn-white">
-                        📑 Full Dossier
+                        📑 View Details
                     </a>
                     <a th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${stations[0].latitude} + ',' + ${stations[0].longitude}"
                        target="_blank" id="inspDirectionsBtn" class="btn-pop btn-sm btn-lime">

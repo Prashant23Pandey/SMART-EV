@@ -18,10 +18,10 @@ public class SmartEvApplication {
         System.out.println("""
 
             ==========================================================
-             SMART EV CHARGING STATION MANAGEMENT SYSTEM is running
+             SMART EV CHARGING PLATFORM is running
              Open:  http://localhost:8080
-             Admin login:  admin@smartev.com  /  admin123
-             User  login:  rahul@smartev.com  /  user123
+             Role-Based Access Control: Active (BCrypt Encrypted)
+             Driver Portal & Admin Operations Center Available
             ==========================================================
             """);
     }

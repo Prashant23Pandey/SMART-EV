@@ -11,11 +11,11 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
             <div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                    <span class="badge-tag badge-green">OPERATOR IDENTITY</span>
-                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">SECURITY CREDENTIALS & FLEET ASSOCIATION</span>
+                    <span class="badge-tag badge-green">DRIVER PROFILE</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary)">ACCOUNT CREDENTIALS & FLEET ASSOCIATION</span>
                 </div>
                 <h1 style="font-family:var(--font-heading);font-size:1.8rem;font-weight:800;letter-spacing:-0.02em">
-                    DRIVER DOSSIER
+                    DRIVER PROFILE
                 </h1>
             </div>
         </div>
@@ -28,9 +28,9 @@
                 <div style="background:var(--bg-white);border:1px solid var(--border-dark);border-radius:var(--radius-md);padding:24px;box-shadow:var(--shadow-tactical)">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border-color);padding-bottom:10px">
                         <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:700">
-                            ACCOUNT TELEMETRY
+                            ACCOUNT DETAILS
                         </div>
-                        <span class="badge-tag badge-dark">MUTABLE</span>
+                        <span class="badge-tag badge-dark">EDITABLE</span>
                     </div>
 
                     <form method="post" th:action="@{/user/profile}" style="display:flex;flex-direction:column;gap:14px">
@@ -39,7 +39,7 @@
                             <input type="text" name="name" th:value="${currentUser.name}" required class="tactical-input" style="width:100%">
                         </div>
                         <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">SYSTEM EMAIL (FIXED ID)</label>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">EMAIL ADDRESS (LOGIN ID)</label>
                             <input type="email" th:value="${currentUser.email}" disabled class="tactical-input" style="width:100%;background:var(--bg-secondary);cursor:not-allowed">
                         </div>
                         <div>
@@ -47,7 +47,7 @@
                             <input type="text" name="phone" th:value="${currentUser.phone}" class="tactical-input" style="width:100%" placeholder="+91 98XXXXXXXX">
                         </div>
                         <div>
-                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">ROTATE ACCESS KEY / PASSWORD (LEAVE BLANK TO RETAIN)</label>
+                            <label style="display:block;font-family:var(--font-mono);font-size:0.75rem;font-weight:700;margin-bottom:6px">UPDATE PASSWORD (LEAVE BLANK TO KEEP CURRENT)</label>
                             <input type="password" name="newPassword" minlength="6" placeholder="••••••••••••" class="tactical-input" style="width:100%">
                         </div>
 

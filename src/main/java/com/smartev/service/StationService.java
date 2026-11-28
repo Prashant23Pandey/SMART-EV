@@ -49,6 +49,14 @@ public class StationService {
         return stationRepository.countAll();
     }
 
+    public int countTotalChargers() {
+        return stationRepository.countTotalChargers();
+    }
+
+    public int countAvailableChargers() {
+        return stationRepository.countAvailableChargers();
+    }
+
     public int countByCity(String city) {
         return stationRepository.countByCity(city);
     }
