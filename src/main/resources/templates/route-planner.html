@@ -149,18 +149,32 @@
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 
-<script th:inline="javascript">
-    /*<![CDATA[*/
+<script>
     let routeMap = null;
     let routeLayer = null;
     let stopMarkers = [];
 
     document.addEventListener('DOMContentLoaded', () => {
-        routeMap = L.map('routeMap').setView([28.5355, 77.2910], 11);
+        const mapContainer = document.getElementById('routeMap');
+        if (!mapContainer || typeof L === 'undefined') return;
+
+        routeMap = L.map('routeMap', {
+            zoomControl: true,
+            scrollWheelZoom: true
+        }).setView([28.5355, 77.2910], 11);
+
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors | Smart EV Corridor GIS',
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Smart EV Corridor GIS',
             maxZoom: 18
         }).addTo(routeMap);
+
+        setTimeout(() => {
+            if (routeMap) routeMap.invalidateSize();
+        }, 200);
+
+        window.addEventListener('resize', () => {
+            if (routeMap) routeMap.invalidateSize();
+        });
 
         // Immediate deterministic calculation on load
         calculateRoute();
@@ -247,7 +261,7 @@
             }).addTo(routeMap);
             routeMap.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
         } else {
-            const bounds = L.latLngBounds([[sLat, sLon], [eLat, eLon]]);
+            const bounds = L.latLngBounds([L.latLng(sLat, sLon), L.latLng(eLat, eLon)]);
             routeMap.fitBounds(bounds, { padding: [60, 60] });
         }
 
@@ -285,7 +299,7 @@
                 desc.innerHTML = `
                     <span>The live OSRM road routing service is currently unreachable or timed out. Direct trajectory evaluation was performed, but exact road geometry and travel time cannot be fabricated.</span>
                     <div style="margin-top:10px">
-                        <button type="button" class="btn-pop btn-sm btn-yellow" onclick="document.getElementById('planForm').dispatchEvent(new Event('submit'))">
+                        <button type="button" class="btn-pop btn-sm btn-yellow" onclick="document.getElementById('routeForm').dispatchEvent(new Event('submit'))">
                             🔄 Retry Route Calculation
                         </button>
                     </div>
@@ -375,7 +389,6 @@
             console.error('Route calculation error:', err);
         }
     }
-    /*]]>*/
 </script>
 
 </body>
