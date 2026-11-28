@@ -181,7 +181,7 @@ window.SmartEvMap = {
                         </span>
                         <span style="font-family:'Space Mono',monospace;font-size:0.7rem;color:#57534e">ID: #${st.stationId}</span>
                     </div>
-                    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;margin-bottom:2px">${st.stationName}</div>
+                    <div style="font-family:var(--font-heading);font-weight:800;font-size:1.05rem;margin-bottom:2px">${st.stationName}</div>
                     <div style="font-family:'Space Mono',monospace;font-size:0.72rem;color:#57534e;margin-bottom:8px">
                         📍 ${st.city || st.location} • ${st.sector || ''} • ${st.address}
                     </div>

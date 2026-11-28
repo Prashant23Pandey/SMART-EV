@@ -19,7 +19,7 @@
      - Pure White Panels: #ffffff
    =========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800;900&family=Unbounded:wght@500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 
 :root {
     --bg-main: #f9f9f7;
@@ -1382,6 +1382,54 @@ code, pre, .font-mono {
 /* ==========================================================================
    DELHI NCR EV MAP MARKERS & CLUSTER STYLING (PART 7 & PART 10)
    ========================================================================== */
+.leaflet-div-icon.tactical-div-icon,
+.tactical-div-icon {
+    background: transparent !important;
+    border: none !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    height: auto !important;
+}
+
+.route-map-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap !important;
+    box-shadow: 2px 2px 0px #0d0d0d;
+    border: 1.5px solid #0d0d0d;
+    pointer-events: auto;
+    user-select: none;
+}
+
+.route-map-pin.pin-origin {
+    background: #0d0d0d;
+    color: #ffffff;
+}
+
+.route-map-pin.pin-dest {
+    background: var(--sunshine-yellow);
+    color: var(--pitch-black);
+}
+
+.route-map-pin.pin-stop {
+    background: #ffffff;
+    color: var(--pitch-black);
+    font-size: 10px;
+    padding: 2px 7px;
+}
+
+.route-map-pin.pin-stop:hover {
+    background: var(--lime-glow);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px #0d0d0d;
+}
+
 .ev-map-pin {
     display: inline-flex;
     align-items: center;

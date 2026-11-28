@@ -202,14 +202,18 @@
         const startMarker = L.marker([sLat, sLon], {
             icon: L.divIcon({
                 className: 'tactical-div-icon',
-                html: `<div style="background:#0d0d0d;color:#ffffff;border:1.5px solid #0d0d0d;padding:4px 8px;border-radius:6px;font-family:'Space Mono',monospace;font-size:11px;font-weight:800;box-shadow:2px 2px 0px #0d0d0d">🏁 ORIGIN</div>`
+                iconSize: null,
+                iconAnchor: [12, 14],
+                html: `<div class="route-map-pin pin-origin">🏁 ORIGIN</div>`
             })
         }).addTo(routeMap);
 
         const endMarker = L.marker([eLat, eLon], {
             icon: L.divIcon({
                 className: 'tactical-div-icon',
-                html: `<div style="background:#ffc700;color:#0d0d0d;border:1.5px solid #0d0d0d;padding:4px 8px;border-radius:6px;font-family:'Space Mono',monospace;font-size:11px;font-weight:800;box-shadow:2px 2px 0px #0d0d0d">🎯 DESTINATION</div>`
+                iconSize: null,
+                iconAnchor: [12, 14],
+                html: `<div class="route-map-pin pin-dest">🎯 DESTINATION</div>`
             })
         }).addTo(routeMap);
 
@@ -276,7 +280,7 @@
 
             // Populate summary metrics
             if (roadDistKm) {
-                document.getElementById('resDistance').textContent = `${roadDistKm} km (Road)`;
+                document.getElementById('resDistance').innerHTML = `${roadDistKm} <span style="font-size:0.75rem;font-weight:700">km (Road)</span>`;
                 document.getElementById('resTime').textContent = drivingMins ? `~${drivingMins} min` : `~${Math.round(roadDistKm / 50 * 60)} min`;
             } else {
                 document.getElementById('resDistance').textContent = 'Unavailable (OSRM offline)';
@@ -363,7 +367,9 @@
                     const sm = L.marker([st.latitude, st.longitude], {
                         icon: L.divIcon({
                             className: 'tactical-div-icon',
-                            html: `<div style="background:#ffffff;border:2px solid #0d0d0d;padding:2px 6px;border-radius:6px;font-family:'Space Mono',monospace;font-size:9px;font-weight:800;box-shadow:1.5px 1.5px 0px #0d0d0d">⚡ ${st.stationName.substring(0, 14)}</div>`
+                            iconSize: null,
+                            iconAnchor: [12, 12],
+                            html: `<div class="route-map-pin pin-stop">⚡ ${st.stationName.substring(0, 16)}</div>`
                         })
                     }).addTo(routeMap);
 
