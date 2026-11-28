@@ -60,6 +60,8 @@ window.SmartEvMap = {
     userMarker: null,
     userLat: null,
     userLon: null,
+    selectedCity: null,
+    selectedCityCoords: null,
     allStations: [],
     filteredStations: [],
     selectedStationId: null,
@@ -258,17 +260,11 @@ window.SmartEvMap = {
             }
         }
 
-        // Distance calculation
-        let distanceStr = '-- km';
-        if (this.userLat && this.userLon && st.latitude && st.longitude) {
-            const d = this.haversine(this.userLat, this.userLon, st.latitude, st.longitude);
-            distanceStr = `${d.toFixed(1)} km`;
-        } else if (st.distanceKm && st.distanceKm > 0) {
-            distanceStr = `${st.distanceKm.toFixed(1)} km`;
-        }
+        // Distance calculation with 3-tier provenance
+        const distInfo = this.getDistanceInfo(st);
 
         if (inspHeading) {
-            inspHeading.textContent = (distanceStr !== '-- km') ? `${distanceStr} from current location` : 'Distance unavailable (Enable GPS)';
+            inspHeading.innerHTML = `<span class="badge-tag ${distInfo.badgeClass}" style="margin-right:6px;font-size:0.65rem">${distInfo.badgeText}</span> ${distInfo.tierLabel}`;
         }
         if (inspSpeed) inspSpeed.textContent = `${st.powerKw || 60} kW (${st.chargingSpeed || 'DC Fast'})`;
         if (inspFreq) inspFreq.textContent = `${st.connectorTypes || 'CCS-2, Type 2'}`;
@@ -277,7 +273,9 @@ window.SmartEvMap = {
         if (inspWait) inspWait.textContent = `${st.estimatedWaitingMinutes || 0} min wait`;
 
         if (inspSector) inspSector.textContent = (st.sector ? st.sector.toUpperCase() : (st.city ? st.city.toUpperCase() : 'DELHI NCR'));
-        if (inspSource) inspSource.textContent = `${st.dataSource || 'INTERNAL'} (${st.verificationStatus || 'VERIFIED'})`;
+        
+        let auditLabel = st.verificationCategory || (st.verificationStatus === 'NEEDS_VERIFICATION' ? 'UNVERIFIED' : 'VERIFIED');
+        if (inspSource) inspSource.textContent = `${st.verificationSource || 'DIRECTORY_RESEARCH'} • ${auditLabel}`;
 
         if (inspDetailsBtn) inspDetailsBtn.href = `/stations/${st.stationId}`;
         if (inspDirectionsBtn) inspDirectionsBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${st.latitude},${st.longitude}`;
@@ -402,13 +400,19 @@ window.SmartEvMap = {
         };
         const coords = cityCoords[city];
         if (coords) {
+            this.selectedCity = city;
+            this.selectedCityCoords = coords;
             this.map.flyTo(coords, 12, { duration: 1.5 });
-            if (!this.userLat) {
-                // Compute distance from selected regional hub center
-                this.allStations.forEach(s => {
-                    s.distanceKm = this.haversine(coords[0], coords[1], s.latitude, s.longitude);
-                });
-                this.renderRadarInventory();
+            this.renderRadarInventory();
+            if (this.selectedStationId) {
+                this.selectStation(this.selectedStationId);
+            }
+        } else {
+            this.selectedCity = null;
+            this.selectedCityCoords = null;
+            this.renderRadarInventory();
+            if (this.selectedStationId) {
+                this.selectStation(this.selectedStationId);
             }
         }
     },
@@ -495,16 +499,19 @@ window.SmartEvMap = {
         }
 
         container.innerHTML = this.filteredStations.map((st, idx) => {
-            let distStr = '-- km';
-            if (this.userLat && this.userLon) {
-                distStr = `${this.haversine(this.userLat, this.userLon, st.latitude, st.longitude).toFixed(1)} km`;
-            } else if (st.distanceKm && st.distanceKm > 0) {
-                distStr = `${st.distanceKm.toFixed(1)} km`;
-            }
-
+            const distInfo = this.getDistanceInfo(st);
             const isAvailable = (st.availableChargers > 0 && st.status !== 'CLOSED');
             const dotColor = isAvailable ? '#70ff00' : '#ef4444';
             const speedLabel = st.powerKw ? `${st.powerKw} kW` : (st.chargingSpeed || '60 kW');
+
+            let auditBadge = `<span class="badge-tag badge-dark" style="font-size:0.58rem;padding:1px 5px">VERIFIED</span>`;
+            if (st.verificationCategory === 'PARTIALLY VERIFIED') {
+                auditBadge = `<span class="badge-tag badge-yellow" style="font-size:0.58rem;padding:1px 5px">PARTIAL</span>`;
+            } else if (st.verificationCategory === 'UNVERIFIED' || st.verificationStatus === 'NEEDS_VERIFICATION') {
+                auditBadge = `<span class="badge-tag badge-rose" style="font-size:0.58rem;padding:1px 5px">UNVERIFIED</span>`;
+            } else if (st.verificationCategory === 'DEMO' || st.dataType === 'MANAGED_DEMO') {
+                auditBadge = `<span class="badge-tag badge-cyan" style="font-size:0.58rem;padding:1px 5px">MANAGED</span>`;
+            }
 
             return `
                 <div class="radar-target-row ${idx === 0 ? 'selected' : ''}" 
@@ -515,10 +522,10 @@ window.SmartEvMap = {
                         <div>
                             <div style="display:flex;align-items:center;gap:6px">
                                 <strong style="font-family:'Space Mono',monospace;font-size:0.8rem;letter-spacing:-0.02em">${st.stationName.substring(0, 22)}</strong>
-                                <span class="badge-tag badge-dark" style="font-size:0.58rem;padding:1px 5px">${st.verificationStatus || 'VERIFIED'}</span>
+                                ${auditBadge}
                             </div>
                             <div style="font-family:'Space Mono',monospace;font-size:0.68rem;color:#57534e;margin-top:2px">
-                                <span>${distStr}</span> • 
+                                <span>${distInfo.shortText}</span> <span class="badge-tag ${distInfo.badgeClass}" style="font-size:0.55rem;padding:1px 4px">${distInfo.badgeText}</span> • 
                                 <span>${st.city || st.location}</span> • 
                                 <span>${st.availableChargers}/${st.totalChargers} Free</span>
                             </div>
@@ -647,6 +654,53 @@ window.SmartEvMap = {
             Math.cos(lat1 * Math.PI / 180.0) * Math.cos(lat2 * Math.PI / 180.0) *
             Math.sin(dLon / 2) * Math.sin(dLon / 2);
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    },
+
+    getDistanceInfo(st) {
+        if (!st || !st.latitude || !st.longitude) {
+            return {
+                provenance: 'UNAVAILABLE',
+                tierLabel: 'Distance unavailable',
+                shortText: '-- km',
+                badgeText: 'Loc N/A',
+                badgeClass: 'badge-outline'
+            };
+        }
+
+        // Tier A: User Live GPS Coordinates Available
+        if (this.userLat && this.userLon) {
+            const d = this.haversine(this.userLat, this.userLon, st.latitude, st.longitude);
+            return {
+                provenance: 'GPS',
+                distanceKm: d,
+                tierLabel: `${d.toFixed(1)} km (GPS Verified)`,
+                shortText: `${d.toFixed(1)} km`,
+                badgeText: 'GPS',
+                badgeClass: 'badge-lime'
+            };
+        }
+
+        // Tier B: Regional Center Selected (Explicitly marked as approximate)
+        if (this.selectedCity && this.selectedCityCoords && this.selectedCity !== 'All' && this.selectedCity !== 'All Delhi NCR') {
+            const d = this.haversine(this.selectedCityCoords[0], this.selectedCityCoords[1], st.latitude, st.longitude);
+            return {
+                provenance: 'CITY_REFERENCE',
+                distanceKm: d,
+                tierLabel: `Approx. ${d.toFixed(1)} km from ${this.selectedCity} centre`,
+                shortText: `~${d.toFixed(1)} km`,
+                badgeText: `~${this.selectedCity} Ref`,
+                badgeClass: 'badge-yellow'
+            };
+        }
+
+        // Tier C: Location Unavailable
+        return {
+            provenance: 'UNAVAILABLE',
+            tierLabel: 'Distance unavailable (Enable GPS)',
+            shortText: 'Distance N/A',
+            badgeText: 'No GPS',
+            badgeClass: 'badge-outline'
+        };
     }
 };
 

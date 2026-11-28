@@ -175,6 +175,13 @@ public class RecommendationService {
         card.setChargingSpeed(st.getChargingSpeed());
         card.setPowerKw(st.getPowerKw());
         card.setOpeningHours(st.getOpeningHours() != null ? st.getOpeningHours() : "07:00 - 23:00");
+        card.setLocationVerified(st.isLocationVerified());
+        card.setOperatorVerified(st.isOperatorVerified());
+        card.setChargerDetailsVerified(st.isChargerDetailsVerified());
+        card.setAvailabilityVerified(st.isAvailabilityVerified());
+        card.setVerificationSource(st.getVerificationSource());
+        card.setVerificationCategory(st.getVerificationCategory());
+        card.setDataType(st.getDataType());
 
         // Calculate distance if user coordinates provided
         if (userLat != null && userLon != null && st.getLatitude() != 0 && st.getLongitude() != 0) {

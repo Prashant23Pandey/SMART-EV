@@ -28,7 +28,7 @@
             <a th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${station.latitude} + ',' + ${station.longitude}" target="_blank" class="btn btn-outline btn-pill">
                 Directions ↗
             </a>
-            <a th:if="${station.availableChargers > 0}" th:href="@{/user/book(stationId=${station.stationId})}" class="btn btn-primary-tactical btn-pill">
+            <a th:if="${station.availableChargers > 0}" th:href="@{/user/book(stationId=${station.stationId})}" class="btn-pop btn-yellow btn-pill">
                 ⚡ Reserve Charging Slot
             </a>
             <form th:if="${station.availableChargers == 0}" method="post" th:action="@{/user/waitlist/join/{id}(id=${station.stationId})}">
@@ -36,6 +36,37 @@
                     ⏳ Join Virtual Waitlist Queue
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Independent Multi-Factor Verification Audit Status -->
+    <div style="background:var(--bg-white);border:1.5px solid var(--border-dark);border-radius:12px;padding:14px 18px;margin-bottom:20px;box-shadow:var(--shadow-pop);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+            <div style="display:flex;align-items:center;gap:8px">
+                <span class="badge-tag"
+                      th:classappend="${station.verificationCategory == 'VERIFIED' ? 'badge-green' : (station.verificationCategory == 'DEMO' ? 'badge-cyan' : (station.verificationCategory == 'UNVERIFIED' ? 'badge-rose' : 'badge-yellow'))}"
+                      th:text="${station.verificationCategory != null ? station.verificationCategory : station.verificationStatus}">VERIFIED</span>
+                <span style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700">INDEPENDENT VERIFICATION AUDIT</span>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);margin-top:4px">
+                Audit Source: <span th:text="${station.verificationSource != null ? station.verificationSource : 'OPERATOR_REGISTRY'}" style="font-weight:700">OPERATOR_REGISTRY</span> • 
+                Last Verified: <span th:text="${#temporals.format(station.lastVerifiedAt, 'dd MMM yyyy HH:mm')}">28 Nov 2026</span>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="badge-tag" th:classappend="${station.locationVerified} ? 'badge-green' : 'badge-outline'">
+                <span th:text="${station.locationVerified} ? '✓ Location Confirmed' : '✗ Location Unaudited'">✓ Location Confirmed</span>
+            </span>
+            <span class="badge-tag" th:classappend="${station.operatorVerified} ? 'badge-green' : 'badge-outline'">
+                <span th:text="${station.operatorVerified} ? '✓ Operator Confirmed' : '✗ Operator Unaudited'">✓ Operator Confirmed</span>
+            </span>
+            <span class="badge-tag" th:classappend="${station.chargerDetailsVerified} ? 'badge-green' : 'badge-outline'">
+                <span th:text="${station.chargerDetailsVerified} ? '✓ Hardware Specs Verified' : '✗ Hardware Estimates'">✓ Hardware Specs Verified</span>
+            </span>
+            <span class="badge-tag" th:classappend="${station.availabilityVerified} ? 'badge-lime' : 'badge-outline'">
+                <span th:text="${station.availabilityVerified} ? '⚡ Live Bay Telemetry' : '⏱ Community Availability'">⚡ Live Bay Telemetry</span>
+            </span>
         </div>
     </div>
 
@@ -134,7 +165,7 @@
                             <td>
                                 <a th:if="${c.status.name() == 'AVAILABLE'}"
                                    th:href="@{/user/book(stationId=${station.stationId},chargerId=${c.chargerId})}"
-                                   class="btn btn-primary-tactical btn-sm">Book Bay</a>
+                                   class="btn-pop btn-sm btn-yellow">Book Bay</a>
                                 <span th:if="${c.status.name() != 'AVAILABLE'}" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">In Use</span>
                             </td>
                         </tr>

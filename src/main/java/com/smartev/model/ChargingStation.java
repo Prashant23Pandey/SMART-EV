@@ -36,6 +36,13 @@ public class ChargingStation {
     private String providerStationId;
     private String verificationStatus = "VERIFIED";     // VERIFIED | NEEDS_VERIFICATION | REJECTED
     private String operationalStatus = "OPERATIONAL";   // OPERATIONAL | PARTIALLY_OPERATIONAL | OUT_OF_SERVICE | UNKNOWN
+    private boolean locationVerified = false;
+    private boolean operatorVerified = false;
+    private boolean chargerDetailsVerified = false;
+    private boolean availabilityVerified = false;
+    private String verificationSource = "DIRECTORY_RESEARCH";
+    private String verificationCategory = "PARTIALLY VERIFIED"; // VERIFIED | PARTIALLY VERIFIED | UNVERIFIED | DEMO | INACTIVE
+    private String dataType = "PUBLIC_DIRECTORY";              // MANAGED_DEMO | PUBLIC_DIRECTORY | CANDIDATE_UNVERIFIED
     private String availabilityStatus = "AVAILABLE";    // AVAILABLE | BUSY | OCCUPIED | UNKNOWN
     private String connectorTypes = "CCS-2, Type 2";
     private String chargingSpeed = "Fast (50kW)";
@@ -64,8 +71,29 @@ public class ChargingStation {
     }
 
     public boolean isVerified() {
-        return "VERIFIED".equalsIgnoreCase(verificationStatus);
+        return "VERIFIED".equalsIgnoreCase(verificationCategory) || "VERIFIED".equalsIgnoreCase(verificationStatus);
     }
+
+    public boolean isLocationVerified() { return locationVerified; }
+    public void setLocationVerified(boolean locationVerified) { this.locationVerified = locationVerified; }
+
+    public boolean isOperatorVerified() { return operatorVerified; }
+    public void setOperatorVerified(boolean operatorVerified) { this.operatorVerified = operatorVerified; }
+
+    public boolean isChargerDetailsVerified() { return chargerDetailsVerified; }
+    public void setChargerDetailsVerified(boolean chargerDetailsVerified) { this.chargerDetailsVerified = chargerDetailsVerified; }
+
+    public boolean isAvailabilityVerified() { return availabilityVerified; }
+    public void setAvailabilityVerified(boolean availabilityVerified) { this.availabilityVerified = availabilityVerified; }
+
+    public String getVerificationSource() { return verificationSource; }
+    public void setVerificationSource(String verificationSource) { this.verificationSource = verificationSource; }
+
+    public String getVerificationCategory() { return verificationCategory; }
+    public void setVerificationCategory(String verificationCategory) { this.verificationCategory = verificationCategory; }
+
+    public String getDataType() { return dataType; }
+    public void setDataType(String dataType) { this.dataType = dataType; }
 
     // Getters and Setters
     public int getStationId() { return stationId; }

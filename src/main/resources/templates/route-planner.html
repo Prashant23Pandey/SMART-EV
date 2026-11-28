@@ -87,7 +87,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary-tactical btn-pill" style="width:100%;font-size:0.9rem;padding:12px">
+                <button type="submit" class="btn-pop btn-yellow btn-pill" style="width:100%;font-size:0.9rem;padding:12px">
                     ⚡ CALCULATE ROAD ROUTE & CHARGING FEASIBILITY ↗
                 </button>
             </form>
@@ -228,15 +228,15 @@
                 }
             }
         } catch (e) {
-            console.warn('OSRM router unreachable or timed out, falling back to verified corridor computation.');
+            console.warn('OSRM router unreachable or timed out.');
             const statusTag = document.getElementById('routingProviderStatus');
             if (statusTag) {
-                statusTag.textContent = 'CORRIDOR HEURISTIC';
-                statusTag.className = 'badge-tag badge-yellow';
+                statusTag.textContent = 'OSRM SERVICE UNAVAILABLE';
+                statusTag.className = 'badge-tag badge-rose';
             }
         }
 
-        // Draw Route Geometry
+        // Draw Route Geometry ONLY if real OSRM road geometry is available (no fake straight line as road)
         if (routeGeoJson) {
             routeLayer = L.geoJSON(routeGeoJson, {
                 style: {
@@ -247,15 +247,8 @@
             }).addTo(routeMap);
             routeMap.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
         } else {
-            // Straight corridor polyline with road winding indication
-            const latlngs = [[sLat, sLon], [eLat, eLon]];
-            routeLayer = L.polyline(latlngs, {
-                color: '#0d0d0d',
-                weight: 4,
-                dashArray: '8, 8',
-                opacity: 0.85
-            }).addTo(routeMap);
-            routeMap.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+            const bounds = L.latLngBounds([[sLat, sLon], [eLat, eLon]]);
+            routeMap.fitBounds(bounds, { padding: [60, 60] });
         }
 
         // Query backend feasibility endpoint
@@ -268,9 +261,14 @@
             const data = await res.json();
 
             // Populate summary metrics
-            document.getElementById('resDistance').textContent = `${data.totalDistanceKm} km`;
+            if (roadDistKm) {
+                document.getElementById('resDistance').textContent = `${roadDistKm} km (Road)`;
+                document.getElementById('resTime').textContent = drivingMins ? `~${drivingMins} min` : `~${Math.round(roadDistKm / 50 * 60)} min`;
+            } else {
+                document.getElementById('resDistance').textContent = 'Unavailable (OSRM offline)';
+                document.getElementById('resTime').textContent = '-- min';
+            }
             document.getElementById('resRange').textContent = `${data.availableRangeKm} km`;
-            document.getElementById('resTime').textContent = drivingMins ? `~${drivingMins} min` : `~${Math.round(data.totalDistanceKm / 50 * 60)} min`;
 
             // Feasibility Card
             const card = document.getElementById('feasibilityCard');
@@ -278,7 +276,21 @@
             const title = document.getElementById('feasibilityTitle');
             const desc = document.getElementById('feasibilityDesc');
 
-            if (data.needsCharging) {
+            if (!roadDistKm) {
+                card.style.background = '#fffbeb';
+                card.style.borderColor = '#f59e0b';
+                badge.className = 'badge-tag badge-yellow';
+                badge.textContent = 'OSRM ROUTE UNAVAILABLE';
+                title.textContent = 'Road route unavailable (OSRM server did not respond)';
+                desc.innerHTML = `
+                    <span>The live OSRM road routing service is currently unreachable or timed out. Direct trajectory evaluation was performed, but exact road geometry and travel time cannot be fabricated.</span>
+                    <div style="margin-top:10px">
+                        <button type="button" class="btn-pop btn-sm btn-yellow" onclick="document.getElementById('planForm').dispatchEvent(new Event('submit'))">
+                            🔄 Retry Route Calculation
+                        </button>
+                    </div>
+                `;
+            } else if (data.needsCharging) {
                 card.style.background = '#fff1f2';
                 card.style.borderColor = '#ef4444';
                 badge.className = 'badge-tag badge-rose';
@@ -312,11 +324,16 @@
                         ? `<a href="/user/book?stationId=${st.stationId}" class="btn-pop btn-sm btn-yellow">Book Bay</a>`
                         : `<a href="https://www.google.com/maps/dir/?api=1&destination=${st.latitude},${st.longitude}" target="_blank" class="btn-pop btn-sm btn-lime">Directions ↗</a>`;
 
+                    const detourLabel = (st.detourKm !== undefined && st.detourKm !== null)
+                        ? `<span class="badge-tag badge-yellow" style="font-size:0.6rem">+${st.detourKm} km detour</span>`
+                        : '';
+
                     stopCard.innerHTML = `
                         <div style="flex:1;padding-right:10px">
                             <div style="display:flex;align-items:center;gap:6px">
                                 <strong style="font-size:0.85rem">${st.stationName}</strong>
-                                <span class="badge-tag badge-dark" style="font-size:0.55rem">${st.verificationStatus || 'VERIFIED'}</span>
+                                <span class="badge-tag badge-dark" style="font-size:0.55rem">${st.verificationCategory || st.verificationStatus || 'VERIFIED'}</span>
+                                ${detourLabel}
                             </div>
                             <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:#57534e;margin-top:2px">
                                 <span>${st.distanceKm} km from origin</span> • 

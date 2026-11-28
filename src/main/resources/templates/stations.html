@@ -94,7 +94,10 @@
                     <div>
                         <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
                             <span class="badge-tag badge-dark" style="font-size:0.6rem" th:text="${st.operatorName != null ? st.operatorName : 'Smart EV'}">Smart EV</span>
-                            <span class="badge-tag" th:classappend="${st.verificationStatus == 'VERIFIED' ? 'badge-green' : 'badge-yellow'}" style="font-size:0.6rem" th:text="${st.verificationStatus}">VERIFIED</span>
+                            <span class="badge-tag"
+                                  th:classappend="${st.verificationCategory == 'VERIFIED' ? 'badge-green' : (st.verificationCategory == 'DEMO' ? 'badge-cyan' : (st.verificationCategory == 'UNVERIFIED' ? 'badge-rose' : 'badge-yellow'))}"
+                                  style="font-size:0.6rem"
+                                  th:text="${st.verificationCategory != null ? st.verificationCategory : st.verificationStatus}">VERIFIED</span>
                         </div>
                         <div class="station-name" th:text="${st.stationName}">NIET Smart EV Charging</div>
                         <div class="station-location-badge" th:text="${st.city != null ? st.city : st.location} + (${st.sector != null} ? ' • ' + ${st.sector} : '') + ' • ' + ${st.address}">Greater Noida</div>
@@ -132,7 +135,7 @@
 
             <div class="card-actions">
                 <a th:href="@{/stations/{id}(id=${st.stationId})}" class="btn btn-outline btn-sm" style="flex:1">View Details</a>
-                <a th:if="${st.managed and st.availableChargers > 0}" th:href="@{/user/book(stationId=${st.stationId})}" class="btn btn-primary-tactical btn-sm" style="flex:1">Book Slot ⚡</a>
+                <a th:if="${st.managed and st.availableChargers > 0}" th:href="@{/user/book(stationId=${st.stationId})}" class="btn-pop btn-sm btn-yellow" style="flex:1">Book Slot ⚡</a>
                 <a th:if="${st.managed and st.availableChargers == 0}" th:href="@{/user/book(stationId=${st.stationId})}" class="btn btn-dark btn-sm" style="flex:1">Join Waitlist ⏳</a>
                 <a th:unless="${st.managed}" th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${st.latitude} + ',' + ${st.longitude}" target="_blank" class="btn btn-lime btn-sm" style="flex:1">Directions ↗</a>
             </div>

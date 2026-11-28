@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Tactical EV Charging Intelligence')}"></head>
+<head th:replace="~{fragments/layout :: head('Smart EV Charging Intelligence')}"></head>
 <body>
 
 <!-- Marquee Ribbon -->
@@ -53,14 +53,14 @@
                 <div>
                     <div class="stat-header">
                         <span class="stat-index">01</span>
-                        <span class="badge-tag badge-lavender">NETWORK</span>
+                        <span class="badge-tag badge-lavender">COVERAGE</span>
                     </div>
-                    <div class="stat-label">REGISTERED STATIONS</div>
+                    <div class="stat-label">TOTAL REGISTERED HUBS</div>
                     <div class="stat-value" th:text="${totalStations}">52</div>
                 </div>
                 <div class="stat-subtext">
-                    <span class="stat-sub-icon">✓</span>
-                    <span>Verified NCR hubs online</span>
+                    <span class="stat-sub-icon">📍</span>
+                    <span>Delhi • Noida • GGN • GZB • FBD</span>
                 </div>
             </div>
 
@@ -68,14 +68,16 @@
                 <div>
                     <div class="stat-header">
                         <span class="stat-index">02</span>
-                        <span class="badge-tag badge-lime">TELEMETRY</span>
+                        <span class="badge-tag badge-cyan">AUDIT STATUS</span>
                     </div>
-                    <div class="stat-label">AVAILABLE DISPENSERS</div>
-                    <div class="stat-value" th:text="${availableChargers} + ' / ' + ${totalChargers}">14 / 22</div>
+                    <div class="stat-label">VERIFIED & PARTIAL HUBS</div>
+                    <div class="stat-value">
+                        <span th:text="${verifiedCount}">28</span> <span style="font-size:1.05rem;font-weight:700;color:var(--text-secondary)">Verified</span> · <span th:text="${partiallyVerifiedCount}">16</span> <span style="font-size:1.05rem;font-weight:700;color:var(--text-secondary)">Partial</span>
+                    </div>
                 </div>
                 <div class="stat-subtext">
-                    <span class="stat-sub-icon">⚡</span>
-                    <span>Continuous telemetry pulse</span>
+                    <span class="stat-sub-icon">✓</span>
+                    <span th:text="${unverifiedCount} + ' unverified candidates flagged'">2 unverified candidates flagged</span>
                 </div>
             </div>
 
@@ -83,14 +85,14 @@
                 <div>
                     <div class="stat-header">
                         <span class="stat-index">03</span>
-                        <span class="badge-tag badge-pink">LIVE SESSIONS</span>
+                        <span class="badge-tag badge-lime">HARDWARE</span>
                     </div>
-                    <div class="stat-label">ACTIVE CHARGE SESSIONS</div>
-                    <div class="stat-value" th:text="${activeSessions}">3</div>
+                    <div class="stat-label">OPERATIONAL CHARGERS</div>
+                    <div class="stat-value" th:text="${operationalChargers}">218</div>
                 </div>
                 <div class="stat-subtext">
-                    <span class="stat-sub-icon">⏱</span>
-                    <span>Zero queue contention</span>
+                    <span class="stat-sub-icon">⚡</span>
+                    <span>CCS-2 • Type 2 • DC Fast & Rapid</span>
                 </div>
             </div>
 
@@ -98,14 +100,16 @@
                 <div>
                     <div class="stat-header">
                         <span class="stat-index">04</span>
-                        <span class="badge-tag badge-cyan">READINESS</span>
+                        <span class="badge-tag badge-yellow">TELEMETRY</span>
                     </div>
-                    <div class="stat-label">GRID EFFICIENCY & ENERGY</div>
-                    <div class="stat-value" th:text="${energyManaged} + ' kWh'">142.5 kWh</div>
+                    <div class="stat-label">LIVE AVAILABILITY CONFIRMED</div>
+                    <div class="stat-value">
+                        <span th:text="${liveAvailabilityConfirmed}">6</span> <span style="font-size:1.05rem;font-weight:700;color:var(--text-secondary)">Managed Hubs</span>
+                    </div>
                 </div>
                 <div class="stat-subtext">
-                    <span class="stat-sub-icon">🌱</span>
-                    <span>98% decarbonization factor</span>
+                    <span class="stat-sub-icon">⚡</span>
+                    <span>Real-time bay telemetry & slot booking</span>
                 </div>
             </div>
         </div>

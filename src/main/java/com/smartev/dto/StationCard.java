@@ -39,6 +39,15 @@ public class StationCard {
     private String dataSource = "INTERNAL";
     private String verificationStatus = "VERIFIED";
     private String operationalStatus = "OPERATIONAL";
+    private boolean locationVerified = false;
+    private boolean operatorVerified = false;
+    private boolean chargerDetailsVerified = false;
+    private boolean availabilityVerified = false;
+    private String verificationSource = "DIRECTORY_RESEARCH";
+    private String verificationCategory = "PARTIALLY VERIFIED";
+    private String dataType = "PUBLIC_DIRECTORY";
+    private double detourKm = 0.0;
+    private String distanceProvenance = "UNAVAILABLE"; // "GPS" | "CITY_REFERENCE" | "UNAVAILABLE"
     private String availabilityStatus = "AVAILABLE";
     private String connectorTypes = "CCS-2, Type 2";
     private String chargingSpeed = "Fast (50kW)";
@@ -49,8 +58,35 @@ public class StationCard {
     }
 
     public boolean isVerified() {
-        return "VERIFIED".equalsIgnoreCase(verificationStatus);
+        return "VERIFIED".equalsIgnoreCase(verificationCategory) || "VERIFIED".equalsIgnoreCase(verificationStatus);
     }
+
+    public boolean isLocationVerified() { return locationVerified; }
+    public void setLocationVerified(boolean locationVerified) { this.locationVerified = locationVerified; }
+
+    public boolean isOperatorVerified() { return operatorVerified; }
+    public void setOperatorVerified(boolean operatorVerified) { this.operatorVerified = operatorVerified; }
+
+    public boolean isChargerDetailsVerified() { return chargerDetailsVerified; }
+    public void setChargerDetailsVerified(boolean chargerDetailsVerified) { this.chargerDetailsVerified = chargerDetailsVerified; }
+
+    public boolean isAvailabilityVerified() { return availabilityVerified; }
+    public void setAvailabilityVerified(boolean availabilityVerified) { this.availabilityVerified = availabilityVerified; }
+
+    public String getVerificationSource() { return verificationSource; }
+    public void setVerificationSource(String verificationSource) { this.verificationSource = verificationSource; }
+
+    public String getVerificationCategory() { return verificationCategory; }
+    public void setVerificationCategory(String verificationCategory) { this.verificationCategory = verificationCategory; }
+
+    public String getDataType() { return dataType; }
+    public void setDataType(String dataType) { this.dataType = dataType; }
+
+    public double getDetourKm() { return detourKm; }
+    public void setDetourKm(double detourKm) { this.detourKm = detourKm; }
+
+    public String getDistanceProvenance() { return distanceProvenance; }
+    public void setDistanceProvenance(String distanceProvenance) { this.distanceProvenance = distanceProvenance; }
 
     public int getStationId() { return stationId; }
     public void setStationId(int stationId) { this.stationId = stationId; }

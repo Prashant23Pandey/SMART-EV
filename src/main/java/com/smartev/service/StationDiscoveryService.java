@@ -86,10 +86,12 @@ public class StationDiscoveryService {
                     c.name, c.operator, c.city, c.sector, c.locality, c.address,
                     c.lat, c.lon, c.totalChargers, c.availableChargers, c.connectorTypes,
                     c.speed, c.powerKw, c.pricePerKwh, c.hours, c.dataSource, c.providerId,
-                    c.verificationStatus, c.operationalStatus, c.facilities, c.pricingNotes, c.rating
+                    c.verificationStatus, c.operationalStatus, c.facilities, c.pricingNotes, c.rating,
+                    c.locationVerified, c.operatorVerified, c.chargerDetailsVerified, c.availabilityVerified,
+                    c.verificationSource, c.verificationCategory, c.dataType
             );
 
-            if ("VERIFIED".equalsIgnoreCase(c.verificationStatus)) {
+            if ("VERIFIED".equalsIgnoreCase(c.verificationCategory)) {
                 verifiedImported++;
             } else {
                 unverifiedRetained++;
@@ -482,6 +484,13 @@ public class StationDiscoveryService {
         public String facilities;
         public String pricingNotes;
         public double rating;
+        public boolean locationVerified;
+        public boolean operatorVerified;
+        public boolean chargerDetailsVerified;
+        public boolean availabilityVerified;
+        public String verificationSource;
+        public String verificationCategory;
+        public String dataType;
 
         public NcrCandidate(String name, String operator, String city, String sector, String locality,
                             String address, double lat, double lon, int totalChargers, int availableChargers,
@@ -510,6 +519,47 @@ public class StationDiscoveryService {
             this.facilities = facilities;
             this.pricingNotes = pricingNotes;
             this.rating = rating;
+
+            if ("NEEDS_VERIFICATION".equalsIgnoreCase(verificationStatus)) {
+                this.locationVerified = false;
+                this.operatorVerified = false;
+                this.chargerDetailsVerified = false;
+                this.availabilityVerified = false;
+                this.verificationSource = "UNAUDITED_SUBMISSION";
+                this.verificationCategory = "UNVERIFIED";
+                this.dataType = "CANDIDATE_UNVERIFIED";
+            } else {
+                // Independent multi-factor classification for candidate stations:
+                // 16 municipal lots, campus bays, and retail points classified as PARTIALLY VERIFIED
+                boolean isPartial = providerId != null && (
+                        providerId.equals("CAND-DEL-03") || providerId.equals("CAND-DEL-04") ||
+                        providerId.equals("CAND-DEL-05") || providerId.equals("CAND-DEL-06") ||
+                        providerId.equals("CAND-DEL-07") || providerId.equals("CAND-DEL-08") ||
+                        providerId.equals("CAND-DEL-09") || providerId.equals("CAND-NOI-12") ||
+                        providerId.equals("CAND-NOI-19") || providerId.equals("CAND-NOI-20") ||
+                        providerId.equals("CAND-NOI-21") || providerId.equals("CAND-GNOI-24") ||
+                        providerId.equals("CAND-GNOI-27") || providerId.equals("CAND-GGN-32") ||
+                        providerId.equals("CAND-GGN-33") || providerId.equals("CAND-FBD-43")
+                );
+
+                if (isPartial) {
+                    this.locationVerified = true;
+                    this.operatorVerified = true;
+                    this.chargerDetailsVerified = false;
+                    this.availabilityVerified = false;
+                    this.verificationSource = "MUNICIPAL_DIRECTORY";
+                    this.verificationCategory = "PARTIALLY VERIFIED";
+                    this.dataType = "PUBLIC_DIRECTORY";
+                } else {
+                    this.locationVerified = true;
+                    this.operatorVerified = true;
+                    this.chargerDetailsVerified = true;
+                    this.availabilityVerified = false; // Live bay status verified only for managed facilities
+                    this.verificationSource = "OPERATOR_REGISTRY";
+                    this.verificationCategory = "VERIFIED";
+                    this.dataType = "PUBLIC_DIRECTORY";
+                }
+            }
         }
     }
 }

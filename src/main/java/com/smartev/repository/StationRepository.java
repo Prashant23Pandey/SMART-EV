@@ -39,6 +39,8 @@ public class StationRepository {
                    s.opening_hours, s.last_verified_at, s.last_synced_at, s.created_at, s.updated_at,
                    s.location, s.contact_number, s.opening_time, s.closing_time, s.status,
                    s.rating, s.facilities, s.pricing_notes,
+                   s.location_verified, s.operator_verified, s.charger_details_verified,
+                   s.availability_verified, s.verification_source, s.verification_category, s.data_type,
                    CASE 
                      WHEN (SELECT COUNT(*) FROM chargers ch WHERE ch.station_id = s.station_id) > 0
                      THEN (SELECT COUNT(*) FROM chargers ch WHERE ch.station_id = s.station_id AND ch.status = 'AVAILABLE')
@@ -72,6 +74,13 @@ public class StationRepository {
         st.setPowerKw(rs.getDouble("power_kw") > 0 ? rs.getDouble("power_kw") : 50.0);
         st.setPricePerKwh(rs.getDouble("price_per_kwh") > 0 ? rs.getDouble("price_per_kwh") : 14.5);
         st.setOpeningHours(defaultString(JdbcUtil.getString(rs, "opening_hours"), "07:00 - 23:00"));
+        st.setLocationVerified(rs.getBoolean("location_verified"));
+        st.setOperatorVerified(rs.getBoolean("operator_verified"));
+        st.setChargerDetailsVerified(rs.getBoolean("charger_details_verified"));
+        st.setAvailabilityVerified(rs.getBoolean("availability_verified"));
+        st.setVerificationSource(defaultString(JdbcUtil.getString(rs, "verification_source"), "DIRECTORY_RESEARCH"));
+        st.setVerificationCategory(defaultString(JdbcUtil.getString(rs, "verification_category"), "PARTIALLY VERIFIED"));
+        st.setDataType(defaultString(JdbcUtil.getString(rs, "data_type"), "PUBLIC_DIRECTORY"));
 
         Timestamp lastVer = rs.getTimestamp("last_verified_at");
         st.setLastVerifiedAt(lastVer != null ? lastVer.toLocalDateTime() : LocalDateTime.now());
@@ -208,8 +217,10 @@ public class StationRepository {
                 operational_status, availability_status, total_chargers, available_chargers,
                 connector_types, charging_speed, power_kw, price_per_kwh, opening_hours,
                 last_verified_at, last_synced_at, location, contact_number, opening_time, closing_time,
-                status, rating, facilities, pricing_notes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                status, rating, facilities, pricing_notes,
+                location_verified, operator_verified, charger_details_verified, availability_verified,
+                verification_source, verification_category, data_type
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
         try (Connection c = dataSource.getConnection();
              PreparedStatement ps = c.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
@@ -245,6 +256,13 @@ public class StationRepository {
             ps.setDouble(30, st.getRating());
             ps.setString(31, st.getFacilities());
             ps.setString(32, st.getPricingNotes());
+            ps.setBoolean(33, st.isLocationVerified());
+            ps.setBoolean(34, st.isOperatorVerified());
+            ps.setBoolean(35, st.isChargerDetailsVerified());
+            ps.setBoolean(36, st.isAvailabilityVerified());
+            ps.setString(37, st.getVerificationSource() != null ? st.getVerificationSource() : "DIRECTORY_RESEARCH");
+            ps.setString(38, st.getVerificationCategory() != null ? st.getVerificationCategory() : "PARTIALLY VERIFIED");
+            ps.setString(39, st.getDataType() != null ? st.getDataType() : "PUBLIC_DIRECTORY");
 
             ps.executeUpdate();
             int id = JdbcUtil.getGeneratedKey(ps);
@@ -263,7 +281,9 @@ public class StationRepository {
                 operational_status=?, availability_status=?, total_chargers=?, available_chargers=?,
                 connector_types=?, charging_speed=?, power_kw=?, price_per_kwh=?, opening_hours=?,
                 last_verified_at=?, last_synced_at=?, location=?, contact_number=?, opening_time=?, closing_time=?,
-                status=?, rating=?, facilities=?, pricing_notes=?, updated_at=CURRENT_TIMESTAMP
+                status=?, rating=?, facilities=?, pricing_notes=?,
+                location_verified=?, operator_verified=?, charger_details_verified=?, availability_verified=?,
+                verification_source=?, verification_category=?, data_type=?, updated_at=CURRENT_TIMESTAMP
             WHERE station_id=?
             """;
         try (Connection c = dataSource.getConnection();
@@ -300,7 +320,14 @@ public class StationRepository {
             ps.setDouble(30, st.getRating());
             ps.setString(31, st.getFacilities());
             ps.setString(32, st.getPricingNotes());
-            ps.setInt(33, st.getStationId());
+            ps.setBoolean(33, st.isLocationVerified());
+            ps.setBoolean(34, st.isOperatorVerified());
+            ps.setBoolean(35, st.isChargerDetailsVerified());
+            ps.setBoolean(36, st.isAvailabilityVerified());
+            ps.setString(37, st.getVerificationSource() != null ? st.getVerificationSource() : "DIRECTORY_RESEARCH");
+            ps.setString(38, st.getVerificationCategory() != null ? st.getVerificationCategory() : "PARTIALLY VERIFIED");
+            ps.setString(39, st.getDataType() != null ? st.getDataType() : "PUBLIC_DIRECTORY");
+            ps.setInt(40, st.getStationId());
 
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -372,6 +399,57 @@ public class StationRepository {
         } catch (SQLException e) {
             throw new DatabaseException("Unable to count stations by status.", e);
         }
+    }
+
+    public int countByVerificationCategory(String category) {
+        String sql = "SELECT COUNT(*) FROM charging_stations WHERE UPPER(verification_category) = UPPER(?)";
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, category.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Unable to count stations by verification category: " + category, e);
+        }
+        return 0;
+    }
+
+    public int countLiveAvailabilityConfirmed() {
+        String sql = "SELECT COUNT(*) FROM charging_stations WHERE availability_verified = TRUE";
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) return rs.getInt(1);
+        } catch (SQLException e) {
+            throw new DatabaseException("Unable to count availability confirmed stations.", e);
+        }
+        return 0;
+    }
+
+    public int countOperationalChargers() {
+        String sql = "SELECT COALESCE(SUM(total_chargers), 0) FROM charging_stations WHERE UPPER(operational_status) = 'OPERATIONAL'";
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) return rs.getInt(1);
+        } catch (SQLException e) {
+            throw new DatabaseException("Unable to count operational chargers.", e);
+        }
+        return 0;
+    }
+
+    public List<ChargingStation> findManaged() {
+        String sql = BASE_SELECT + "WHERE UPPER(s.data_type) = 'MANAGED_DEMO' OR s.data_source = 'INTERNAL' ORDER BY s.station_id";
+        List<ChargingStation> list = new ArrayList<>();
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(mapRow(rs));
+        } catch (SQLException e) {
+            throw new DatabaseException("Unable to list managed stations.", e);
+        }
+        return list;
     }
 
     private int count(String sql) {

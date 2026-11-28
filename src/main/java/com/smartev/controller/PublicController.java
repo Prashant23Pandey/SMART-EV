@@ -64,6 +64,12 @@ public class PublicController {
         int availableChargers = stationService.countAvailableChargers();
 
         model.addAttribute("totalStations", stationService.count());
+        model.addAttribute("verifiedCount", stationService.countVerified());
+        model.addAttribute("partiallyVerifiedCount", stationService.countPartiallyVerified());
+        model.addAttribute("unverifiedCount", stationService.countUnverified());
+        model.addAttribute("demoCount", stationService.countDemo());
+        model.addAttribute("operationalChargers", stationService.countOperationalChargers());
+        model.addAttribute("liveAvailabilityConfirmed", stationService.countLiveAvailabilityConfirmed());
         model.addAttribute("availableChargers", availableChargers);
         model.addAttribute("totalChargers", totalChargers);
         model.addAttribute("activeSessions", sessionService.countActive());
@@ -211,17 +217,19 @@ public class PublicController {
                                                             @RequestParam(required = false) String connector) {
         Map<String, Object> result = new HashMap<>();
         double straightDistanceKm = RecommendationService.haversineKm(startLat, startLon, endLat, endLon);
-        // Use verified road distance if supplied by OSRM, otherwise realistic 1.25x road factor
-        double effectiveRoadDistance = (roadDistanceKm != null && roadDistanceKm > 0)
+        boolean roadDistanceAvailable = (roadDistanceKm != null && roadDistanceKm > 0);
+        
+        // When OSRM responds, use authentic road distance. If unavailable, do not claim fake road factors.
+        double effectiveDistance = roadDistanceAvailable
                 ? Math.round(roadDistanceKm * 10.0) / 10.0
-                : Math.round(straightDistanceKm * 1.25 * 10.0) / 10.0;
+                : Math.round(straightDistanceKm * 10.0) / 10.0;
 
         double availableEnergyKwh = Math.round(batteryCapacityKwh * (batteryPct / 100.0) * 10.0) / 10.0;
         double vehicleRangeKm = (consumptionRate > 0)
                 ? Math.round(((availableEnergyKwh / consumptionRate) * 100.0) * 10.0) / 10.0
                 : 200.0;
-        boolean needsCharging = vehicleRangeKm < effectiveRoadDistance;
-        double reserveRangeKm = Math.round((vehicleRangeKm - effectiveRoadDistance) * 10.0) / 10.0;
+        boolean needsCharging = vehicleRangeKm < effectiveDistance;
+        double reserveRangeKm = Math.round((vehicleRangeKm - effectiveDistance) * 10.0) / 10.0;
 
         List<StationCard> allStations = recommendationService.search(null, null, null, null, null);
         List<StationCard> corridorStations = new ArrayList<>();
@@ -238,28 +246,36 @@ public class PublicController {
 
             double dFromStart = RecommendationService.haversineKm(startLat, startLon, sc.getLatitude(), sc.getLongitude());
             double dToEnd = RecommendationService.haversineKm(sc.getLatitude(), sc.getLongitude(), endLat, endLon);
-            // If station is along the corridor trajectory (detour <= 15 km)
-            if ((dFromStart + dToEnd) <= (straightDistanceKm + 15.0)) {
-                sc.setDistanceKm(Math.round(dFromStart * 1.25 * 10.0) / 10.0); // Road distance to stop
+            double detourKm = Math.round(((dFromStart + dToEnd) - straightDistanceKm) * 10.0) / 10.0;
+
+            // Strict detour policy: only recommend stations with detour <= 8.0 km along the route corridor
+            if (detourKm <= 8.0) {
+                sc.setDetourKm(detourKm);
+                sc.setDistanceKm(Math.round(dFromStart * 10.0) / 10.0); // Direct distance from origin
                 corridorStations.add(sc);
             }
         }
 
-        // Sort corridor stops by distance from start
+        // Sort corridor stops sequentially in journey order from origin
         corridorStations.sort(Comparator.comparingDouble(StationCard::getDistanceKm));
 
         String statusMessage;
-        if (needsCharging) {
-            statusMessage = "Charging Stop Required: Route distance (" + effectiveRoadDistance + " km) exceeds battery range ("
+        if (!roadDistanceAvailable) {
+            statusMessage = "Notice: Live road routing service (OSRM) did not return geometry. Evaluated against straight corridor distance ("
+                    + Math.round(straightDistanceKm * 10.0) / 10.0 + " km). " +
+                    (needsCharging ? "Charging stops along corridor are recommended." : "Range appears feasible based on direct corridor distance.");
+        } else if (needsCharging) {
+            statusMessage = "Charging Stop Required: Route road distance (" + effectiveDistance + " km) exceeds battery range ("
                     + vehicleRangeKm + " km) by " + Math.abs(reserveRangeKm) + " km. Recommended stops along your trajectory are listed below.";
         } else {
             statusMessage = "Safe Range Feasible: Destination is within driving range (" + vehicleRangeKm
                     + " km available) with " + reserveRangeKm + " km safety margin remaining. No intermediate stop required.";
         }
 
+        result.put("roadDistanceAvailable", roadDistanceAvailable);
         result.put("straightDistanceKm", Math.round(straightDistanceKm * 10.0) / 10.0);
-        result.put("totalDistanceKm", effectiveRoadDistance);
-        result.put("roadDistanceKm", effectiveRoadDistance);
+        result.put("totalDistanceKm", effectiveDistance);
+        result.put("roadDistanceKm", roadDistanceAvailable ? effectiveDistance : null);
         result.put("availableEnergyKwh", availableEnergyKwh);
         result.put("availableRangeKm", vehicleRangeKm);
         result.put("needsCharging", needsCharging);

@@ -73,7 +73,7 @@ public class BookingController {
         int userId = SessionUtil.currentUserId(session);
         LocalDate selectedDate = (date == null || date.isBlank()) ? LocalDate.now() : LocalDate.parse(date);
 
-        List<ChargingStation> stations = stationService.findAll();
+        List<ChargingStation> stations = stationService.findManaged();
         model.addAttribute("stations", stations);
         model.addAttribute("vehicles", vehicleService.findByUser(userId));
         model.addAttribute("selectedDate", selectedDate);
